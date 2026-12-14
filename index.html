@@ -730,6 +730,85 @@ const GEN = {
         e: real.slice(0, k).map((s, j) => esc(stepText(s, x, j + 1))).join("<br>")
       };
     }
+  },
+  "sort-cmp": () => {
+    const N = pickOne([5, 6, 8, 10, 12, 15, 20, 25, 30, 50, 100]);
+    const ans = N * (N - 1) / 2;
+    return {
+      q: `Сколько сравнений элементов выполнит <b>сортировка выбором</b> (Selection Sort) на массиве из <b>N = ${N}</b> элементов?`,
+      fields: [{label: "Сравнений:", answer: ans}],
+      hint: `На 1-м проходе делается N − 1 сравнений, на 2-м — N − 2, …, на последнем — 1. Сумма арифметической прогрессии: N·(N − 1) / 2.`,
+      e: `N·(N − 1) / 2 = ${N} · ${N - 1} / 2 = <b>${fmtN(ans)}</b>. Для сортировки выбором это число не зависит от исходного порядка элементов.`
+    };
+  },
+  "hash-linear": () => {
+    const M = pickOne([7, 10, 11, 13]);
+    const table = Array(M).fill(null);
+    const keys = [];
+    const base = rnd(0, M - 1);
+    for(let i = 0; i < 4; i++){
+      const mult = rnd(1, 5);
+      const offset = i < 3 ? (i === 0 ? 0 : rnd(0, 1)) : 0;
+      let k = mult * M + ((base + offset) % M);
+      while(keys.includes(k)) k += M;
+      keys.push(k);
+    }
+    const log = [];
+    let lastPos = 0;
+    for(const k of keys){
+      const h = k % M;
+      let pos = h, probes = 0;
+      while(table[pos] !== null){ pos = (pos + 1) % M; probes++; }
+      table[pos] = k; lastPos = pos;
+      log.push(`${k}: ${k} mod ${M} = ${h}` + (probes ? ` (занято → сдвиг +${probes} → ячейка ${pos})` : ` → ячейка ${pos}`));
+    }
+    return {
+      q: `Хеш-таблица из <b>M = ${M}</b> ячеек (индексы 0..${M - 1}), хеш-функция <code>h(k) = k mod ${M}</code>, разрешение коллизий — <b>линейное пробирование</b>. В пустую таблицу по порядку вставляют ключи: <b>${keys.join(", ")}</b>. В какую ячейку попадёт последний ключ (<b>${keys[keys.length - 1]}</b>)?`,
+      fields: [{label: "Индекс ячейки:", answer: lastPos}],
+      hint: `Вычисляйте k mod ${M} для каждого ключа по очереди. Если ячейка уже занята, переходите к следующей по кругу: (pos + 1) mod ${M}.`,
+      e: log.join("<br>") + `<br>Ответ: <b>${lastPos}</b>.`
+    };
+  },
+  "heap-idx": () => {
+    const i = rnd(2, 18);
+    const left = 2 * i + 1, right = 2 * i + 2, parent = Math.floor((i - 1) / 2);
+    return {
+      q: `Двоичная куча хранится в массиве с индексацией <b>с 0</b> (корень в <code>A[0]</code>). Для узла с индексом <b>i = ${i}</b> укажите индексы его родителя, левого потомка и правого потомка.`,
+      fields: [{label: "Родитель:", answer: parent}, {label: "Левый потомок:", answer: left}, {label: "Правый потомок:", answer: right}],
+      hint: `При индексации с 0: родитель = ⌊(i − 1) / 2⌋, левый потомок = 2i + 1, правый потомок = 2i + 2.`,
+      e: `Родитель: ⌊(${i} − 1) / 2⌋ = <b>${parent}</b>; левый: 2·${i} + 1 = <b>${left}</b>; правый: 2·${i} + 2 = <b>${right}</b>.`
+    };
+  },
+  "bst-max-nodes": () => {
+    const h = rnd(3, 12);
+    const ans = 2 ** h - 1;
+    return {
+      q: `Каково максимальное число узлов в двоичном дереве из <b>h = ${h}</b> уровней (корень считается уровнем 1)?`,
+      fields: [{label: "Максимум узлов:", answer: ans}],
+      hint: `На 1-м уровне 1 узел, на 2-м — 2, на 3-м — 4, …, на h-м — 2<sup>h−1</sup>. Сумма: 2<sup>h</sup> − 1.`,
+      e: `1 + 2 + 4 + … + 2<sup>${h - 1}</sup> = 2<sup>${h}</sup> − 1 = <b>${fmtN(ans)}</b>.`
+    };
+  },
+  "graph-edges": () => {
+    const V = rnd(5, 20);
+    const complete = V * (V - 1) / 2, mst = V - 1;
+    return {
+      q: `Дан простой неориентированный граф с <b>V = ${V}</b> вершинами (без петель и кратных рёбер). Сколько рёбер в <b>полном</b> графе на этих вершинах, и сколько рёбер в любом его <b>остовном дереве</b>?`,
+      fields: [{label: "В полном графе:", answer: complete}, {label: "В остовном дереве:", answer: mst}],
+      hint: `В полном неориентированном графе каждая пара вершин соединена ребром: V·(V − 1) / 2. В любом дереве на V вершинах ровно V − 1 рёбер.`,
+      e: `Полный граф: ${V} · ${V - 1} / 2 = <b>${complete}</b>. Остовное дерево: ${V} − 1 = <b>${mst}</b>.`
+    };
+  },
+  "graph-mst": () => {
+    const V = rnd(6, 25);
+    const E = rnd(V + 2, Math.min(V * (V - 1) / 2, V * 3));
+    const keep = V - 1, drop = E - keep;
+    return {
+      q: `В связном взвешенном неориентированном графе <b>V = ${V}</b> вершин и <b>E = ${E}</b> рёбер. Сколько рёбер войдёт в минимальное остовное дерево (алгоритм Прима или Крускала) и сколько рёбер не войдёт?`,
+      fields: [{label: "В МОД:", answer: keep}, {label: "Не войдёт:", answer: drop}],
+      hint: `Остовное дерево связывает все V вершин без циклов, поэтому в нём всегда V − 1 рёбер. Остальные E − (V − 1) отбрасываются.`,
+      e: `В МОД: ${V} − 1 = <b>${keep}</b>. Не войдёт: ${E} − ${keep} = <b>${drop}</b>.`
+    };
   }
 };
 
@@ -759,7 +838,7 @@ function record(it, ok){
 }
 
 function mcqBody(it){
-  const q = it.q, multi = q.a.length > 1 || q.multi;
+  const q = it.q, multi = q.a.length > 1 || q.multi || (it.v && it.v.startsWith("db"));
   let lead = q.q, code = q.code || "";
   if(it.ex.t === "ref"){ const nl = q.q.indexOf("\n"); if(nl !== -1){ lead = q.q.slice(0, nl); code = q.q.slice(nl + 1); } }
   const opts = q.o.map((o, j) => {
@@ -947,7 +1026,7 @@ function pgo(k){ if(k < 0 || k >= P.items.length) return; P.cur = k; drawPractic
 function ppick(j){
   const it = P.items[P.cur];
   if(it.done || it.wrongSel.includes(j)) return;
-  const multi = it.q.a.length > 1 || it.q.multi;
+  const multi = it.q.a.length > 1 || it.q.multi || (it.v && it.v.startsWith("db"));
   if(!multi) it.sel = it.sel[0] === j ? [] : [j];
   else it.sel = it.sel.includes(j) ? it.sel.filter(x => x !== j) : [...it.sel, j].sort();
   drawPractice();
