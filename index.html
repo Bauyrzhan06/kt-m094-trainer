@@ -113,6 +113,49 @@ pre.code{margin:0;font-family:var(--f-mono);font-size:.9rem;background:var(--cod
 .filter{display:flex;gap:8px;flex-wrap:wrap}
 .filter button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
 .kbd{font-family:var(--f-mono);font-size:.78rem;padding:1px 5px;border:1px solid var(--line);border-radius:4px;background:var(--sunken)}
+/* topics: catalog, theory, practice */
+.tsec{display:flex;flex-direction:column;gap:8px}
+.tlist{display:flex;flex-direction:column;gap:6px}
+.trow{display:flex;align-items:center;gap:10px;text-align:left;width:100%;padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);min-width:0}
+.trow.soon{color:var(--muted);background:transparent;border-style:dashed}
+.badge{font-size:.75rem;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--sunken);color:var(--muted);white-space:nowrap}
+.badge.prog{background:var(--warn-soft);color:var(--warn)}
+.badge.done{background:var(--ok-soft);color:var(--ok)}
+.prose{display:flex;flex-direction:column;gap:10px}
+.prose ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.prose code,.qtext code,.fb code,.explain code{font-family:var(--f-mono);font-size:.88em;background:var(--code-bg);padding:1px 5px;border-radius:4px}
+.trapcard{border-left:4px solid var(--bad)}
+.trapcard .eyebrow{color:var(--bad)}
+.todo{border:1px dashed var(--warn);border-radius:var(--r);padding:12px 14px;font-size:.9rem;color:var(--muted)}
+.tblwrap{overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse;font-size:.9rem;font-variant-numeric:tabular-nums}
+.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.tbl th{color:var(--muted);font-weight:600}
+.cells{display:flex;flex-wrap:wrap;gap:4px}
+.cell{display:flex;flex-direction:column;align-items:center;min-width:42px;padding:2px 4px;border:1px solid var(--line);border-radius:6px;background:var(--surface);font-family:var(--f-mono);color:var(--fg)}
+.cell .m{font-size:.68rem;font-weight:600;color:var(--accent);min-height:1.1em;white-space:nowrap}
+.cell .v{font-size:.95rem}
+.cell .i{font-size:.7rem;color:var(--muted)}
+.cell.out{opacity:.35}
+.cell.mid{border-color:var(--accent);background:var(--accent-soft)}
+.cell.hit{border-color:var(--ok);background:var(--ok-soft)}
+button.cell:hover{border-color:var(--accent)}
+.log{font-family:var(--f-mono);font-size:.82rem;display:flex;flex-direction:column;gap:3px;overflow-wrap:anywhere}
+.fb{padding:10px 12px;border-radius:8px;font-size:.93rem;display:flex;flex-direction:column;gap:6px}
+.fb.ok{background:var(--ok-soft)} .fb.bad{background:var(--bad-soft)}
+.acts{display:flex;flex-direction:column;gap:8px}
+.acts button{text-align:left}
+.numf{display:flex;flex-direction:column;gap:8px}
+.numf label{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+input.num{font:inherit;font-family:var(--f-mono);padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--fg);width:16ch}
+input.num:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input.num.ok{border-color:var(--ok);background:var(--ok-soft)} input.num.bad{border-color:var(--bad);background:var(--bad-soft)}
+.oelist{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.oelist li{display:grid;grid-template-columns:22px 1fr;gap:8px}
+.oelist .let{font-family:var(--f-mono);font-weight:600}
+.oelist .c{color:var(--ok)}
+.grid button.p2{border-color:var(--ok)}
+.grid button.p0{border-color:var(--bad)}
 @media (max-width:520px){h1{font-size:1.3rem}.qcard{padding:16px}.score .big{font-size:2.1rem}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -134,6 +177,7 @@ const NUM = {alg:"Предмет 1", db:"Предмет 2", tgo:"Общий бл
 let DATA = null;
 let mode = "exam";            // exam | train
 let S = null;                 // current session
+let P = null;                 // current topic practice
 let timerId = null;
 
 const store = {
@@ -159,7 +203,7 @@ function qkey(x){ return x.q && x.q.id ? x.q.id : x.v+":"+x.i; }
 
 /* ---------- home ---------- */
 function home(){
-  clearInterval(timerId); S = null;
+  clearInterval(timerId); S = null; P = null;
   $("#bar").hidden = true;
   const best = store.get("best", {});
   const mistakes = store.get("mistakes", {});
@@ -189,6 +233,7 @@ function home(){
       <h1>Тренажёр по профильным предметам</h1>
       <p class="muted">170 вопросов пробного тестирования НЦТ 2024 года по профильным предметам и 165 уникальных заданий ТГО из пробников. К каждому вопросу есть ответ и объяснение.</p>
     </header>
+    ${topicsCard()}
     <div class="row">
       <span class="muted">Режим:</span>
       <div class="mode" role="group" aria-label="Режим">
@@ -205,6 +250,7 @@ function home(){
   document.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { mode = b.dataset.mode; store.set("mode", mode); home(); });
   document.querySelectorAll("[data-start]").forEach(b => b.onclick = () => start(b.dataset.start));
   document.querySelectorAll("[data-mist]").forEach(b => b.onclick = () => start("mist-"+b.dataset.mist));
+  $("#openTopics").onclick = () => nav("#/topics");
   window.scrollTo(0,0);
 }
 
@@ -407,6 +453,523 @@ function results(){
   window.scrollTo(0,0);
 }
 
+/* ---------- topics: helpers & progress ---------- */
+// Topic content lives in DATA._topics (built from topics/*.json by build.py).
+const TOPIC_PASS = 0.9;
+const STATUS = {new:"не начато", prog:"в процессе", done:"пройдено"};
+const KIND = {mcq:"Вопрос в стиле КТ", ref:"Вопрос из пробника НЦТ 2024", trace:"Пошаговая трассировка", num:"Расчёт"};
+const tstore = {
+  all(){ return store.get("topics", {}); },
+  get(id){ return this.all()[id] || null; },
+  update(id, f){ const a = this.all(); a[id] = f(a[id] || {theory:false, ex:{}}); store.set("topics", a); }
+};
+function topicsData(){ return (DATA && DATA._topics) || {catalog:{blocks:[]}, items:{}}; }
+function topicById(id){ return topicsData().items[id] || null; }
+function topicPlace(t){
+  for(const b of topicsData().catalog.blocks) for(const s of b.sections) if(s.topics.some(x => x.id === t.id)) return {b, s};
+  return {b:{title:""}, s:{title:""}};
+}
+function topicProgress(t){
+  const r = tstore.get(t.id), ex = t.practice || [], res = (r && r.ex) || {};
+  const solved = ex.filter(e => res[e.id] === 1).length;
+  const pass = t.pass || TOPIC_PASS, need = Math.ceil(ex.length * pass - 1e-9);
+  const status = !r ? "new" : (r.theory && ex.length && solved >= need ? "done" : "prog");
+  return {status, solved, total: ex.length, need, pass, theory: !!(r && r.theory)};
+}
+const badge = st => `<span class="badge ${st}">${STATUS[st]}</span>`;
+const plural = (n, a, b, c) => { const m = n % 100, k = n % 10; return m > 10 && m < 20 ? c : k === 1 ? a : k >= 2 && k <= 4 ? b : c; };
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pickOne = a => a[Math.floor(Math.random() * a.length)];
+const fmtN = n => n.toLocaleString("ru-RU");
+const sameSet = (x, y) => x.length === y.length && x.every(v => y.includes(v));
+// Tiny markup for topic texts: blank line = paragraph, "- " = list item, `code`, **bold**.
+function md(s){
+  const inline = t => esc(t).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+  return String(s).split(/\n{2,}/).map(par => {
+    let out = "", buf = [], list = [];
+    const flushP = () => { if(buf.length){ out += "<p>" + buf.map(inline).join("<br>") + "</p>"; buf = []; } };
+    const flushL = () => { if(list.length){ out += "<ul>" + list.map(l => "<li>" + inline(l) + "</li>").join("") + "</ul>"; list = []; } };
+    par.split("\n").forEach(l => { if(/^- /.test(l)){ flushP(); list.push(l.slice(2)); } else { flushL(); buf.push(l); } });
+    flushP(); flushL();
+    return out;
+  }).join("");
+}
+
+/* ---------- routing ---------- */
+// #/ home · #/topics catalog · #/topic/<id> theory · #/topic/<id>/practice. Exam sessions keep the hash of the home page.
+const curHashOf = () => location.hash || "#/";
+let curHash = curHashOf();
+function nav(h){ if(curHashOf() === h) route(); else location.hash = h; }
+function route(){
+  curHash = curHashOf();
+  const m = curHash.match(/^#\/(topics|topic\/([\w-]+)(\/practice)?)$/);
+  if(!m) return home();
+  if(m[1] === "topics") return topicsView();
+  const t = topicById(m[2]);
+  if(!t) return topicsView();
+  return m[3] ? practiceView(t) : topicView(t);
+}
+window.addEventListener("hashchange", () => {
+  if(curHashOf() === curHash) return;
+  if(S && !S.done && S.items.some(x => x.sel.length) && !confirm("Выйти из теста? Ответы будут потеряны.")){ location.hash = curHash; return; }
+  route();
+});
+function leaveSession(){ clearInterval(timerId); S = null; P = null; $("#bar").hidden = true; }
+
+/* ---------- topics: home card & catalog ---------- */
+function topicsCard(){
+  const {catalog, items} = topicsData();
+  const all = catalog.blocks.flatMap(b => b.sections.flatMap(s => s.topics));
+  const ready = all.filter(t => items[t.id]);
+  const done = ready.filter(t => topicProgress(items[t.id]).status === "done").length;
+  return `<section class="card">
+    <div><p class="eyebrow">Изучение тем</p><h2>Теория и упражнения по темам КТ</h2></div>
+    <p class="muted">Темы из спецификации: краткая теория, пошаговая трассировка алгоритмов, расчётные задачи и вопросы в стиле КТ с разбором каждого варианта.</p>
+    <dl class="facts"><dt>С материалами</dt><dd>${ready.length} из ${all.length} тем</dd><dt>Пройдено</dt><dd>${done}</dd></dl>
+    <div class="row"><button type="button" class="primary" id="openTopics">Открыть каталог тем</button></div>
+  </section>`;
+}
+function topicsView(){
+  leaveSession();
+  const {catalog, items} = topicsData();
+  const blocks = catalog.blocks.map(b => {
+    const ready = b.sections.flatMap(s => s.topics).filter(t => items[t.id]);
+    const done = ready.filter(t => topicProgress(items[t.id]).status === "done").length;
+    const secs = b.sections.map(s => `
+      <div class="tsec">
+        <div class="row"><h3>${esc(s.title)}</h3><span class="spacer"></span>
+          <span class="hint">${s.tasks ? `${s.tasks} ${plural(s.tasks, "задание", "задания", "заданий")} на КТ` : "число заданий не указано"}</span></div>
+        <div class="tlist">${s.topics.map(ref => {
+          const t = items[ref.id];
+          if(!t) return `<div class="trow soon"><span>${esc(ref.title)}</span><span class="spacer"></span><span class="badge">скоро</span></div>`;
+          const p = topicProgress(t);
+          return `<button type="button" class="trow" data-topic="${esc(t.id)}"><span>${esc(t.title)}</span><span class="spacer"></span>
+            <span class="hint">${p.solved} / ${p.total}</span>${badge(p.status)}</button>`;
+        }).join("")}</div>
+      </div>`).join("");
+    return `<section class="card">
+      <div><p class="eyebrow">${NUM[b.id] || ""}</p><h2>${esc(b.title)}</h2>
+        <p class="hint">Тем с материалами: ${ready.length} · пройдено: ${done}</p></div>
+      ${secs}
+    </section>`;
+  }).join("");
+  $("#app").innerHTML = `
+    <div class="row"><button type="button" class="ghost" id="exit">← Меню</button></div>
+    <header class="hero">
+      <p class="eyebrow">Изучение тем · по спецификации КТ М094 (2024)</p>
+      <h1>Каталог тем</h1>
+      <p class="muted">Тема считается пройденной, если теория отмечена как прочитанная и не меньше ${Math.round(TOPIC_PASS*100)} % упражнений решено верно с первой попытки. Темы с пометкой «скоро» ещё не заполнены.</p>
+    </header>
+    ${blocks}`;
+  $("#exit").onclick = () => nav("#/");
+  document.querySelectorAll("[data-topic]").forEach(b => b.onclick = () => nav("#/topic/" + b.dataset.topic));
+  window.scrollTo(0,0);
+}
+
+/* ---------- topics: theory page ---------- */
+const DEMOS = {};
+function topicView(t){
+  leaveSession();
+  tstore.update(t.id, r => r);                  // opening a topic = "in progress"
+  const p = topicProgress(t), {b, s} = topicPlace(t);
+  const h2 = x => x.h ? `<h2>${esc(x.h)}</h2>` : "";
+  const theory = (t.theory || []).map((x, i) => {
+    if(x.t === "text") return `<section class="card prose">${h2(x)}${md(x.body)}</section>`;
+    if(x.t === "code") return `<section class="card">${h2(x)}${x.caption ? `<p class="hint">${esc(x.caption)}</p>` : ""}<pre class="code">${esc(x.body)}</pre></section>`;
+    if(x.t === "table") return `<section class="card">${h2(x)}<div class="tblwrap"><table class="tbl">
+        <thead><tr>${x.head.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead>
+        <tbody>${x.rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+        ${x.note ? `<p class="hint">${esc(x.note)}</p>` : ""}</section>`;
+    if(x.t === "trap") return `<section class="card prose trapcard"><p class="eyebrow">Ловушки КТ</p>${x.h ? `<h3>${esc(x.h)}</h3>` : ""}${md(x.body)}</section>`;
+    if(x.t === "todo") return `<div class="todo prose"><p><b>Нужно дополнить.</b></p>${md(x.body)}</div>`;
+    if(x.t === "demo") return `<section class="card prose">${h2(x)}${x.body ? md(x.body) : ""}<div data-demo="${i}"></div></section>`;
+    return "";
+  }).join("");
+  $("#app").innerHTML = `
+    <div class="row"><button type="button" class="ghost" id="exit">← Каталог тем</button></div>
+    <header class="hero">
+      <p class="eyebrow">${esc(b.title)} · ${esc(s.title)}</p>
+      <div class="row"><h1>${esc(t.title)}</h1>${badge(p.status)}</div>
+      ${t.summary ? `<p class="muted">${esc(t.summary)}</p>` : ""}
+    </header>
+    ${topicProgressCard(t, p)}
+    ${theory}
+    ${t.sources && t.sources.length ? `<section class="card prose"><h2>Источники</h2>${md(t.sources.map(x => "- " + x).join("\n"))}</section>` : ""}
+    <section class="card">
+      <h2>Дальше</h2>
+      <div class="row">
+        <button type="button" id="theoryRead" aria-pressed="${p.theory}">${p.theory ? "✓ Теория прочитана" : "Отметить теорию как прочитанную"}</button>
+        <button type="button" class="primary" data-practice>К практике →</button>
+      </div>
+    </section>`;
+  $("#exit").onclick = () => nav("#/topics");
+  $("#theoryRead").onclick = () => { tstore.update(t.id, r => ({...r, theory: !r.theory})); const y = window.scrollY; topicView(t); window.scrollTo(0, y); };
+  document.querySelectorAll("[data-practice]").forEach(x => x.onclick = () => nav("#/topic/" + t.id + "/practice"));
+  document.querySelectorAll("[data-demo]").forEach(el => drawDemo(el, t.theory[+el.dataset.demo], t.id + ":" + el.dataset.demo));
+}
+function topicProgressCard(t, p){
+  const pct = p.total ? Math.round(p.solved / p.total * 100) : 0;
+  return `<section class="card">
+    <dl class="facts">
+      <dt>Теория</dt><dd>${p.theory ? "прочитана" : "не отмечена"}</dd>
+      <dt>Упражнения</dt><dd>верно ${p.solved} из ${p.total} · для зачёта нужно ${p.need} (${Math.round(p.pass*100)} %)</dd>
+    </dl>
+    <div class="meter" aria-hidden="true"><span style="width:${pct}%"></span></div>
+    <div class="row"><button type="button" class="primary" data-practice>К практике · ${p.total} ${plural(p.total, "упражнение", "упражнения", "упражнений")}</button></div>
+  </section>`;
+}
+
+/* ---------- binary search: shared engine ---------- */
+// Reference algorithm (low/high inclusive, mid = floor((low+high)/2), bounds move to mid ± 1).
+function bsTrace(arr, x){
+  const steps = []; let low = 0, high = arr.length - 1;
+  while(low <= high){
+    const mid = Math.floor((low + high) / 2), v = arr[mid];
+    const act = v === x ? "found" : (x < v ? "left" : "right");
+    steps.push({low, high, mid, v, act});
+    if(act === "found") return {steps, found: mid};
+    if(act === "left") high = mid - 1; else low = mid + 1;
+  }
+  steps.push({low, high, mid: null, act: "empty"});
+  return {steps, found: -1};
+}
+const bsWorst = n => { let k = 0; while(2 ** k <= n) k++; return k; };   // smallest k with 2^k > n
+function genSorted(n){ const a = []; let v = rnd(1, 9); for(let i = 0; i < n; i++){ a.push(v); v += rnd(1, 6); } return a; }
+function absentValue(arr){ let v; do { v = rnd(arr[0] - 3, arr[arr.length - 1] + 3); } while(arr.includes(v)); return v; }
+function stepText(s, x, k){
+  if(s.act === "empty") return `Итог: low = ${s.low} > high = ${s.high} — интервал пуст, ${x} в массиве нет`;
+  const base = `Шаг ${k}: low = ${s.low}, high = ${s.high}, mid = ⌊(${s.low} + ${s.high}) / 2⌋ = ${s.mid}, A[${s.mid}] = ${s.v}`;
+  if(s.act === "found") return `${base} = x → найдено, индекс ${s.mid}`;
+  if(s.act === "left") return `${base}; ${x} < ${s.v} → high = ${s.mid - 1}`;
+  return `${base}; ${x} > ${s.v} → low = ${s.mid + 1}`;
+}
+function cellsHTML(arr, o){
+  const has = o.low != null;
+  return `<div class="cells">${arr.map((v, i) => {
+    const marks = [i === o.low ? "L" : "", i === o.mid ? "M" : "", i === o.high ? "H" : ""].filter(Boolean).join(" ");
+    const cls = `cell${has && (i < o.low || i > o.high) ? " out" : ""}${i === o.hit ? " hit" : (i === o.mid ? " mid" : "")}`;
+    const inner = `<span class="m">${marks}</span><span class="v">${v}</span><span class="i">${i}</span>`;
+    return o.clickable ? `<button type="button" class="${cls}" data-cell="${i}" aria-label="Индекс ${i}, значение ${v}">${inner}</button>`
+                       : `<div class="${cls}">${inner}</div>`;
+  }).join("")}</div>`;
+}
+const CELLS_LEGEND = `<p class="hint">Верхняя строка — метки (L — low, M — mid, H — high), в центре — значение, внизу — индекс. Бледные ячейки уже исключены.</p>`;
+
+// Theory demo: step through the algorithm on a given or random array.
+function drawDemo(el, blk, key){
+  const d = DEMOS[key] || (DEMOS[key] = {arr: blk.arr.slice(), x: blk.x, k: 0});
+  const tr = bsTrace(d.arr, d.x), shown = tr.steps.slice(0, d.k), cur = shown[shown.length - 1];
+  const o = !cur ? {low: 0, high: d.arr.length - 1}
+          : {low: cur.low, high: cur.high, mid: cur.mid, hit: cur.act === "found" ? cur.mid : null};
+  const finished = cur && (cur.act === "found" || cur.act === "empty");
+  const n = d.arr.length;
+  el.innerHTML = `<div class="prose">
+    <p>Ищем <b>x = ${d.x}</b> в массиве из ${n} элементов. В худшем случае понадобится не больше ${bsWorst(n)} сравнений (⌊log₂${n}⌋ + 1).</p>
+    ${cellsHTML(d.arr, o)}
+    ${CELLS_LEGEND}
+    <div class="log">${shown.length ? shown.map((s, k) => `<span>${esc(stepText(s, d.x, k + 1))}</span>`).join("") : `<span class="muted">Нажмите «Следующий шаг».</span>`}</div>
+    <div class="row">
+      <button type="button" class="primary" data-d="step" ${finished ? "disabled" : ""}>Следующий шаг</button>
+      <button type="button" data-d="reset">Сначала</button>
+      <button type="button" data-d="x">Другое число</button>
+      <button type="button" data-d="arr">Новый массив</button>
+    </div></div>`;
+  el.querySelectorAll("[data-d]").forEach(b => b.onclick = () => {
+    const a = b.dataset.d;
+    if(a === "step") d.k++;
+    if(a === "reset") d.k = 0;
+    if(a === "arr"){ d.arr = genSorted(rnd(10, 16)); d.k = 0; }
+    if(a === "x" || a === "arr"){ d.x = Math.random() < 0.7 ? pickOne(d.arr) : absentValue(d.arr); d.k = 0; }
+    drawDemo(el, blk, key);
+  });
+}
+
+// Generators for "num" exercises. Each returns {q (HTML), arr?, fields:[{label, answer}], hint (HTML), e (HTML)}.
+const GEN = {
+  "bs-worst": () => {
+    const N = pickOne([rnd(5, 60), rnd(100, 999), 2 ** rnd(4, 20), 2 ** rnd(4, 20) - 1, 10 ** rnd(3, 9)]);
+    const k = bsWorst(N);
+    return {
+      q: `Сколько сравнений с <code>A[mid]</code> в худшем случае сделает бинарный поиск в отсортированном массиве из <b>N = ${fmtN(N)}</b> элементов? Одно сравнение — одна итерация цикла.`,
+      fields: [{label: "Сравнений:", answer: k}],
+      hint: `Каждая итерация уменьшает интервал примерно вдвое. Ответ — наименьшее k, при котором 2<sup>k</sup> > N, то есть ⌊log₂N⌋ + 1. Осторожно со степенями двойки.`,
+      e: `2<sup>${k - 1}</sup> = ${fmtN(2 ** (k - 1))} ≤ ${fmtN(N)} < 2<sup>${k}</sup> = ${fmtN(2 ** k)}, поэтому ⌊log₂N⌋ + 1 = ${k - 1} + 1 = <b>${k}</b>.`
+    };
+  },
+  "bs-maxn": () => {
+    const k = rnd(3, 20);
+    return {
+      q: `Каков наибольший размер N отсортированного массива, при котором бинарный поиск гарантированно завершится не более чем за <b>${k}</b> сравнений (найдёт элемент или установит, что его нет)?`,
+      fields: [{label: "N =", answer: 2 ** k - 1}],
+      hint: `За k сравнений можно различить не более 1 + 2 + 4 + … + 2<sup>k−1</sup> = 2<sup>k</sup> − 1 позиций.`,
+      e: `N = 2<sup>${k}</sup> − 1 = <b>${fmtN(2 ** k - 1)}</b>. Уже при N = 2<sup>${k}</sup> = ${fmtN(2 ** k)} в худшем случае нужно ${k + 1} сравнений.`
+    };
+  },
+  "bs-compare": () => {
+    const N = pickOne([100, 1000, 5000, 10 ** 6, 10 ** 9, rnd(200, 9000), rnd(10000, 500000)]);
+    const k = bsWorst(N);
+    return {
+      q: `Отсортированный массив из <b>N = ${fmtN(N)}</b> элементов. Сколько сравнений в худшем случае сделает каждый алгоритм?`,
+      fields: [{label: "Линейный поиск:", answer: N}, {label: "Бинарный поиск:", answer: k}],
+      hint: `Линейный в худшем случае сравнивает x со всеми элементами. Бинарный — наименьшее k, при котором 2<sup>k</sup> > N.`,
+      e: `Линейный: <b>${fmtN(N)}</b>. Бинарный: 2<sup>${k - 1}</sup> ≤ ${fmtN(N)} < 2<sup>${k}</sup>, значит <b>${k}</b>. Разница — примерно в ${fmtN(Math.round(N / k))} раз.`
+    };
+  },
+  "bs-mid-k": () => {
+    for(;;){
+      const n = rnd(10, 20), arr = genSorted(n);
+      const x = Math.random() < 0.6 ? pickOne(arr) : absentValue(arr);
+      const real = bsTrace(arr, x).steps.filter(s => s.act !== "empty");
+      if(real.length < 2) continue;
+      const k = rnd(2, real.length);
+      return {
+        q: `Эталонный бинарный поиск (<code>mid = (low + high) // 2</code>, границы сдвигаются на <code>mid ± 1</code>) ищет <b>x = ${x}</b> в массиве ниже. Индексы с 0. Чему равен индекс <code>mid</code> на шаге <b>${k}</b>?`,
+        arr,
+        fields: [{label: `mid на шаге ${k}:`, answer: real[k - 1].mid}],
+        hint: `На шаге 1: low = 0, high = ${n - 1}. После каждого шага сдвигается одна граница: high = mid − 1 или low = mid + 1. Деление округляет вниз.`,
+        e: real.slice(0, k).map((s, j) => esc(stepText(s, x, j + 1))).join("<br>")
+      };
+    }
+  }
+};
+
+/* ---------- topics: practice ---------- */
+function practiceView(t){
+  leaveSession();
+  tstore.update(t.id, r => r);
+  P = {t, cur: 0, items: (t.practice || []).map(makeItem)};
+  drawPractice();
+  window.scrollTo(0,0);
+}
+function makeItem(ex){
+  const it = {ex, done: false, ok: null, tries: 0, sel: [], wrongSel: [], fb: null};
+  if(ex.t === "mcq") it.q = ex;
+  if(ex.t === "ref"){ const [v, n] = ex.ref.split(":"); it.q = DATA[v][+n - 1]; it.v = v; it.n = +n; }
+  if(ex.t === "num"){ it.inst = GEN[ex.gen](); it.vals = it.inst.fields.map(() => ""); }
+  if(ex.t === "trace"){
+    const [a, b] = ex.n || [7, 11], n = rnd(a, b), arr = genSorted(n);
+    const x = Math.random() < 0.75 ? pickOne(arr) : absentValue(arr);
+    it.inst = {arr, x, tr: bsTrace(arr, x)}; it.k = 0; it.phase = "mid"; it.errs = 0; it.log = [];
+  }
+  return it;
+}
+function record(it, ok){
+  it.done = true; it.ok = ok;
+  tstore.update(P.t.id, r => ({...r, ex: {...(r.ex || {}), [it.ex.id]: ok ? 1 : 0}}));
+}
+
+function mcqBody(it){
+  const q = it.q, multi = q.a.length > 1 || q.multi;
+  let lead = q.q, code = q.code || "";
+  if(it.ex.t === "ref"){ const nl = q.q.indexOf("\n"); if(nl !== -1){ lead = q.q.slice(0, nl); code = q.q.slice(nl + 1); } }
+  const opts = q.o.map((o, j) => {
+    let cls = "";
+    if(it.done){
+      const isC = q.a.includes(j), isS = it.sel.includes(j);
+      cls = isC && isS ? "correct" : (!isC && isS ? "wrong" : (isC ? "correct missed" : ""));
+    } else if(it.wrongSel.includes(j)) cls = "wrong";
+    const mono = /[;(){}=<>*]|select|insert|update|create|for ?\(/i.test(o);
+    return `<button type="button" class="opt ${cls}" role="${multi ? "checkbox" : "radio"}" aria-checked="${it.sel.includes(j)}" data-opt="${j}" ${it.done || it.wrongSel.includes(j) ? "disabled" : ""}>
+      <span class="let">${LET[j]}</span><span class="txt ${mono ? "mono" : ""}">${esc(o)}</span></button>`;
+  }).join("");
+  let fb = "";
+  if(!it.done && it.wrongSel.length){
+    const why = q.oe ? it.wrongSel.map(j => `<p><b>${LET[j]}</b> — ${esc(q.oe[j])}</p>`).join("") : "";
+    fb = `<div class="fb bad"><p class="verdict v0">Неверно. Попробуйте ещё раз.</p>${why}${q.hint ? `<p><b>Подсказка:</b> ${esc(q.hint)}</p>` : ""}</div>`;
+  }
+  if(it.done){
+    const word = it.ok ? "Верно" : (it.late ? "Верно со второй попытки — в прогресс не засчитано" : "Неверно");
+    fb = `<div class="explain">
+      <p class="verdict ${it.ok ? "v2" : (it.late ? "v1" : "v0")}">${word} · правильно: ${q.a.map(i => LET[i]).join(", ")}</p>
+      <p>${esc(q.e)}</p>
+      ${q.oe ? `<ul class="oelist">${q.oe.map((x, j) => `<li><span class="let ${q.a.includes(j) ? "c" : ""}">${LET[j]}</span><span>${esc(x)}</span></li>`).join("")}</ul>` : ""}
+      ${q.n ? `<p class="note">${esc(q.n)}</p>` : ""}
+    </div>`;
+  }
+  return `<div class="qtext">${esc(lead)}</div>
+    ${code ? `<pre class="code">${esc(code)}</pre>` : ""}
+    ${q.img ? `<div class="qimg"><img src="${q.img}" alt="Иллюстрация к вопросу"></div>` : ""}
+    ${multi ? `<p class="hint">Один или несколько правильных ответов</p>` : ""}
+    <div class="opts" role="${multi ? "group" : "radiogroup"}">${opts}</div>
+    ${fb}`;
+}
+function checkMcq(it){
+  const q = it.q;
+  if(!it.sel.length || it.done) return;
+  it.tries++;
+  const ok = sameSet(it.sel, q.a);
+  const canRetry = it.ex.t === "mcq" && (q.hint || q.oe) && it.tries === 1;
+  if(ok || !canRetry){ it.late = ok && it.tries > 1; record(it, ok && it.tries === 1); }
+  else { it.wrongSel = it.sel.filter(j => !q.a.includes(j)); it.sel = []; }
+  drawPractice();
+}
+
+function numBody(it){
+  const g = it.inst;
+  let fb = "";
+  if(it.fb) fb = `<div class="fb bad"><p>${esc(it.fb)}</p></div>`;
+  else if(!it.done && it.tries) fb = `<div class="fb bad"><p class="verdict v0">Неверно. Попробуйте ещё раз.</p><p><b>Подсказка:</b> ${g.hint}</p></div>`;
+  if(it.done){
+    const word = it.ok ? "Верно" : (it.late ? "Верно с подсказкой — в прогресс не засчитано" : "Решение");
+    fb = `<div class="explain"><p class="verdict ${it.ok ? "v2" : (it.late ? "v1" : "v0")}">${word} · ответ: ${g.fields.map(f => fmtN(f.answer)).join(" и ")}</p><p>${g.e}</p></div>`;
+  }
+  return `<div class="qtext">${g.q}</div>
+    ${g.arr ? cellsHTML(g.arr, {}) : ""}
+    <div class="numf">${g.fields.map((f, k) => `<label><span>${esc(f.label)}</span>
+      <input class="num ${it.fstate ? it.fstate[k] : ""}" inputmode="numeric" autocomplete="off" data-f="${k}" value="${esc(it.vals[k])}" ${it.done ? "disabled" : ""}></label>`).join("")}</div>
+    ${fb}`;
+}
+function checkNum(it){
+  if(it.done) return;
+  it.vals = [...document.querySelectorAll("input[data-f]")].map(e => e.value.trim());
+  const vals = it.vals.map(v => v.replace(/[\s\u00a0\u202f]/g, ""));
+  if(vals.some(v => !/^-?\d+$/.test(v))){ it.fb = "Введите целые числа во все поля."; return drawPractice(); }
+  it.fb = null; it.tries++;
+  it.fstate = vals.map((v, k) => +v === it.inst.fields[k].answer ? "ok" : "bad");
+  if(it.fstate.every(s => s === "ok")){ it.late = it.tries > 1; record(it, it.tries === 1); }
+  drawPractice();
+}
+
+function traceBody(it){
+  const {arr, x, tr} = it.inst, s = tr.steps[it.k], n = arr.length;
+  let o, prompt = "", acts = "";
+  if(it.done) o = tr.found >= 0 ? {low: s.low, high: s.high, mid: s.mid, hit: s.mid} : {low: s.low, high: s.high};
+  else if(it.phase === "mid"){
+    o = {low: s.low, high: s.high, clickable: true};
+    prompt = `<b>Шаг ${it.k + 1}.</b> low = ${s.low}, high = ${s.high}. Нажмите на ячейку, которая будет <code>mid</code>. Если проверять больше нечего, выберите «Интервал пуст».`;
+    acts = `<button type="button" data-tr="empty">Интервал пуст (low > high) → элемента нет</button>`;
+  } else {
+    o = {low: s.low, high: s.high, mid: s.mid};
+    prompt = `<b>Шаг ${it.k + 1}.</b> mid = ${s.mid}, A[mid] = ${s.v}, x = ${x}. Что делаем?`;
+    acts = `<button type="button" data-tr="found">A[mid] = x → найдено, вернуть mid</button>
+      <button type="button" data-tr="left">x < A[mid] → high = mid − 1 (искать левее)</button>
+      <button type="button" data-tr="right">x > A[mid] → low = mid + 1 (искать правее)</button>`;
+  }
+  let fb = it.fb ? `<div class="fb bad"><p>${esc(it.fb)}</p></div>` : "";
+  if(it.done){
+    const cmp = tr.steps.filter(z => z.act !== "empty").length;
+    fb = `<div class="explain"><p class="verdict ${it.ok ? "v2" : "v0"}">${it.ok ? "Верно, без ошибок" : `Завершено с ошибками (${it.errs}) — в прогресс не засчитано`}</p>
+      <p>${tr.found >= 0 ? `Найдено: A[${tr.found}] = ${x}.` : `${x} в массиве нет.`} Сравнений: ${cmp}. Максимум для n = ${n}: ⌊log₂${n}⌋ + 1 = ${bsWorst(n)}.</p>
+      ${it.ok ? "" : `<p>Нажмите «Новый вариант», чтобы попробовать на другом массиве.</p>`}</div>`;
+  }
+  return `<div class="qtext">Пройдите бинарный поиск вручную. Ищем <b>x = ${x}</b> в массиве из ${n} элементов (индексы с 0, <code>mid = ⌊(low + high) / 2⌋</code>).</div>
+    ${cellsHTML(arr, o)}
+    ${CELLS_LEGEND}
+    ${prompt ? `<p>${prompt}</p>` : ""}
+    ${acts ? `<div class="acts">${acts}</div>` : ""}
+    ${fb}
+    ${it.log.length ? `<div class="log">${it.log.map(l => `<span>${esc(l)}</span>`).join("")}</div>` : ""}`;
+}
+function traceAct(it, a, cell){
+  const {x, tr} = it.inst, s = tr.steps[it.k];
+  if(it.done) return;
+  if(it.phase === "mid"){
+    const ok = s.act === "empty" ? a === "empty" : (a === "cell" && cell === s.mid);
+    if(!ok){
+      it.errs++;
+      it.fb = s.act === "empty" ? `Сейчас low = ${s.low} > high = ${s.high}: интервал пуст, проверять больше нечего.`
+            : a === "empty" ? `Интервал не пуст: low = ${s.low} ≤ high = ${s.high}. Найдите mid.`
+            : `Нет: mid = ⌊(low + high) / 2⌋ = ⌊(${s.low} + ${s.high}) / 2⌋ = ${s.mid}. Деление целочисленное, с округлением вниз. Нажмите на правильную ячейку.`;
+      return drawPractice();
+    }
+    it.fb = null;
+    if(s.act === "empty"){ it.log.push(stepText(s, x, it.k + 1)); record(it, it.errs === 0); return drawPractice(); }
+    it.phase = "act";
+    return drawPractice();
+  }
+  if(a !== s.act){
+    it.errs++;
+    it.fb = `A[${s.mid}] = ${s.v}, x = ${x}: ` + (s.act === "found" ? "значения равны — элемент найден."
+      : s.act === "left" ? `${x} < ${s.v}, значит x может быть только левее mid → high = mid − 1.`
+      : `${x} > ${s.v}, значит x может быть только правее mid → low = mid + 1.`);
+    return drawPractice();
+  }
+  it.fb = null;
+  it.log.push(stepText(s, x, it.k + 1));
+  if(s.act === "found"){ record(it, it.errs === 0); return drawPractice(); }
+  it.k++; it.phase = "mid";
+  drawPractice();
+}
+
+function drawPractice(){
+  const t = P.t, it = P.items[P.cur], res = (tstore.get(t.id) || {}).ex || {}, p = topicProgress(t);
+  const grid = P.items.map((x, k) => {
+    let cls = x.done ? (x.ok ? "r2" : "r0") : (x.ex.id in res ? "p" + (res[x.ex.id] ? 2 : 0) : "");
+    if(!x.done && (x.tries || x.errs || x.sel.length)) cls += " answered";
+    return `<button type="button" class="${cls} ${k === P.cur ? "current" : ""}" data-go="${k}" aria-label="Упражнение ${k + 1}">${k + 1}</button>`;
+  }).join("");
+  const body = it.ex.t === "num" ? numBody(it) : it.ex.t === "trace" ? traceBody(it) : mcqBody(it);
+  const src = it.ex.t === "ref" ? ` · вариант ${it.v.replace(/\D/g, "")}, № ${it.n}` : "";
+  $("#app").innerHTML = `
+    <div class="topbar">
+      <div class="row">
+        <button type="button" class="ghost" id="exit">← К теме</button>
+        <strong>${esc(t.title)} · практика</strong>
+        <span class="spacer"></span>
+        <span class="muted">верно ${p.solved} из ${p.total} · нужно ${p.need}</span>
+      </div>
+      <div class="grid">${grid}</div>
+      <p class="hint">Зелёный — верно, красный — ошибка; только цветная рамка — результат прошлой попытки. В прогресс идёт последний ответ.</p>
+    </div>
+    <article class="qcard">
+      <div class="qhead"><span class="eyebrow">Упражнение ${P.cur + 1} из ${P.items.length}</span><span class="eyebrow">${KIND[it.ex.t]}${src}</span></div>
+      ${body}
+    </article>`;
+  const last = P.cur === P.items.length - 1;
+  let bar = `<button type="button" id="pprev" ${P.cur === 0 ? "disabled" : ""}>← Назад</button><span class="spacer"></span>`;
+  if(!it.done && (it.ex.t === "mcq" || it.ex.t === "ref")) bar += `<button type="button" class="primary" id="pcheck" ${it.sel.length ? "" : "disabled"}>Проверить</button>`;
+  if(!it.done && it.ex.t === "num") bar += `${it.tries ? `<button type="button" id="pgive">Показать решение</button>` : ""}<button type="button" class="primary" id="pcheck">Проверить</button>`;
+  if(it.done) bar += `<button type="button" id="pagain">${it.ex.t === "mcq" || it.ex.t === "ref" ? "Решить заново" : "Новый вариант"}</button>`;
+  bar += last ? `<button type="button" id="pfinish" ${it.done ? 'class="primary"' : ""}>К теме</button>`
+              : `<button type="button" id="pnext" ${it.done ? 'class="primary"' : ""}>Дальше →</button>`;
+  $("#barInner").innerHTML = bar;
+  $("#bar").hidden = false;
+
+  const on = (id, f) => { const e = document.getElementById(id); if(e) e.onclick = f; };
+  const toTopic = () => nav("#/topic/" + t.id);
+  on("exit", toTopic); on("pfinish", toTopic);
+  on("pprev", () => pgo(P.cur - 1)); on("pnext", () => pgo(P.cur + 1));
+  on("pcheck", () => it.ex.t === "num" ? checkNum(it) : checkMcq(it));
+  on("pgive", () => { record(it, false); drawPractice(); });
+  on("pagain", () => { P.items[P.cur] = makeItem(it.ex); drawPractice(); });
+  document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => pgo(+b.dataset.go));
+  document.querySelectorAll("[data-opt]").forEach(b => b.onclick = () => ppick(+b.dataset.opt));
+  document.querySelectorAll("[data-tr]").forEach(b => b.onclick = () => traceAct(it, b.dataset.tr));
+  document.querySelectorAll("[data-cell]").forEach(b => b.onclick = () => traceAct(it, "cell", +b.dataset.cell));
+  document.querySelectorAll("input[data-f]").forEach(e => {
+    e.oninput = () => { it.vals[+e.dataset.f] = e.value; };
+    e.onkeydown = ev => { if(ev.key === "Enter"){ ev.preventDefault(); checkNum(it); } };
+  });
+  const firstInput = document.querySelector("input.num.bad") || document.querySelector("input[data-f]:not([disabled])");
+  if(firstInput && it.ex.t === "num") firstInput.focus({preventScroll: true});
+}
+function pgo(k){ if(k < 0 || k >= P.items.length) return; P.cur = k; drawPractice(); window.scrollTo(0,0); }
+function ppick(j){
+  const it = P.items[P.cur];
+  if(it.done || it.wrongSel.includes(j)) return;
+  const multi = it.q.a.length > 1 || it.q.multi;
+  if(!multi) it.sel = it.sel[0] === j ? [] : [j];
+  else it.sel = it.sel.includes(j) ? it.sel.filter(x => x !== j) : [...it.sel, j].sort();
+  drawPractice();
+}
+// Keyboard in practice: 1–8 / A–H pick an option, ← → switch exercises, Enter checks or goes next.
+document.addEventListener("keydown", e => {
+  if(!P || e.metaKey || e.ctrlKey || e.altKey || e.target.tagName === "INPUT") return;
+  const it = P.items[P.cur], k = e.key;
+  if(it.q && !it.done){
+    let idx = "12345678".indexOf(k);
+    if(idx < 0) idx = "abcdefgh".indexOf(k.toLowerCase());
+    if(idx < 0) idx = "фисвуапр".indexOf(k.toLowerCase());
+    if(idx >= 0 && idx < it.q.o.length){ ppick(idx); e.preventDefault(); return; }
+  }
+  if(k === "ArrowRight"){ pgo(P.cur + 1); e.preventDefault(); }
+  else if(k === "ArrowLeft"){ pgo(P.cur - 1); e.preventDefault(); }
+  else if(k === "Enter" && e.target.tagName !== "BUTTON"){
+    if(it.q && !it.done && it.sel.length) checkMcq(it); else if(it.done) pgo(P.cur + 1);
+    e.preventDefault();
+  }
+});
+
 document.addEventListener("keydown", e => {
   if(!S || S.done || e.metaKey || e.ctrlKey || e.altKey) return;
   const k = e.key;
@@ -420,6 +983,6 @@ document.addEventListener("keydown", e => {
 });
 
 fetch("questions.json").then(r => { if(!r.ok) throw new Error(r.status); return r.json(); })
-  .then(d => { DATA = d; home(); })
+  .then(d => { DATA = d; route(); })
   .catch(() => { $("#app").innerHTML = `<p>Не удалось загрузить вопросы. Обновите страницу.</p>`; });
 </script>

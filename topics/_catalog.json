@@ -1,0 +1,54 @@
+{
+  "_comment": "Каталог тем по спецификации КТ М094 (2024). tasks — число заданий в варианте КТ. Тема становится доступной, когда рядом лежит topics/<id>.json.",
+  "blocks": [
+    {
+      "id": "alg",
+      "title": "Алгоритмы и структуры данных",
+      "sections": [
+        {"id": "alg-lang", "title": "Алгоритмический язык", "tasks": 3, "topics": [{"id": "alg-lang", "title": "Алгоритмический язык"}]},
+        {"id": "alg-ops", "title": "Операторы и структура программы", "tasks": 3, "topics": [{"id": "alg-ops", "title": "Операторы и структура программы"}]},
+        {"id": "alg-struct", "title": "Программирование структур", "tasks": 3, "topics": [{"id": "alg-struct", "title": "Программирование структур"}]},
+        {"id": "alg-func", "title": "Функции и рекурсия", "tasks": 3, "topics": [{"id": "alg-func", "title": "Функции и рекурсия"}]},
+        {"id": "alg-sort", "title": "Сортировка и поиск", "tasks": 3, "topics": [
+          {"id": "binary-search", "title": "Бинарный поиск"},
+          {"id": "sorting", "title": "Сортировки"}
+        ]},
+        {"id": "alg-complexity", "title": "Сложность алгоритмов", "tasks": 3, "topics": [{"id": "complexity", "title": "O-нотация и оценка сложности"}]},
+        {"id": "alg-linear", "title": "Линейные структуры", "tasks": 3, "topics": [{"id": "alg-linear", "title": "Линейные структуры"}]},
+        {"id": "alg-hash", "title": "Хэш-таблицы", "tasks": 3, "topics": [{"id": "hash-tables", "title": "Хэш-таблицы"}]},
+        {"id": "alg-tree", "title": "Деревья и куча", "tasks": 3, "topics": [{"id": "trees-heap", "title": "Деревья и куча"}]},
+        {"id": "alg-graph", "title": "Графы и графовые алгоритмы", "tasks": 3, "topics": [{"id": "graphs", "title": "Графы и графовые алгоритмы"}]},
+        {"id": "alg-extra", "title": "Дополнительно из описания спецификации", "tasks": null, "topics": [
+          {"id": "c-lang", "title": "Язык C: библиотеки, указатели, структуры, память"},
+          {"id": "priority-queue", "title": "Приоритетная очередь"},
+          {"id": "regex", "title": "Регулярные выражения"},
+          {"id": "bucket-sort", "title": "Блочная сортировка"},
+          {"id": "dp-knapsack", "title": "Динамическое программирование: задача о ранце"},
+          {"id": "automata", "title": "Конечные автоматы"}
+        ]}
+      ]
+    },
+    {
+      "id": "db",
+      "title": "Базы данных",
+      "sections": [
+        {"id": "db-relmodel", "title": "Реляционная модель и алгебра", "tasks": 1, "topics": [{"id": "db-relmodel", "title": "Реляционная модель и алгебра"}]},
+        {"id": "db-integrity", "title": "Целостность", "tasks": 2, "topics": [{"id": "db-integrity", "title": "Целостность"}]},
+        {"id": "db-arch", "title": "Архитектура СУБД", "tasks": 1, "topics": [{"id": "db-arch", "title": "Архитектура СУБД"}]},
+        {"id": "db-relops", "title": "Операции реляционной алгебры", "tasks": 1, "topics": [{"id": "db-relops", "title": "Операции реляционной алгебры"}]},
+        {"id": "db-er", "title": "ER-модель", "tasks": 1, "topics": [{"id": "db-er", "title": "ER-модель"}]},
+        {"id": "db-fd", "title": "Функциональные зависимости и первичный ключ", "tasks": 1, "topics": [{"id": "db-fd", "title": "Функциональные зависимости и первичный ключ"}]},
+        {"id": "db-fk", "title": "Связи и внешний ключ", "tasks": 1, "topics": [{"id": "db-fk", "title": "Связи и внешний ключ"}]},
+        {"id": "db-agg", "title": "Агрегатные функции", "tasks": 1, "topics": [{"id": "db-agg", "title": "Агрегатные функции"}]},
+        {"id": "db-where", "title": "Фильтрация", "tasks": 1, "topics": [{"id": "db-where", "title": "Фильтрация"}]},
+        {"id": "db-group", "title": "Сортировка и группировка", "tasks": 2, "topics": [{"id": "db-group", "title": "Сортировка и группировка"}]},
+        {"id": "db-join", "title": "Выборка из нескольких таблиц", "tasks": 1, "topics": [{"id": "db-join", "title": "Выборка из нескольких таблиц"}]},
+        {"id": "db-dml", "title": "Интерактивная работа с таблицами", "tasks": 1, "topics": [{"id": "db-dml", "title": "Интерактивная работа с таблицами"}]},
+        {"id": "db-subq", "title": "Вложенные и связанные подзапросы", "tasks": 2, "topics": [{"id": "db-subq", "title": "Вложенные и связанные подзапросы"}]},
+        {"id": "db-design", "title": "Этапы проектирования", "tasks": 1, "topics": [{"id": "db-design", "title": "Этапы проектирования"}]},
+        {"id": "db-norm", "title": "Методы проектирования, нормализация 0–3НФ, денормализация", "tasks": 2, "topics": [{"id": "db-norm", "title": "Нормализация 0–3НФ и денормализация"}]},
+        {"id": "db-mssql", "title": "Архитектура SQL Server", "tasks": 1, "topics": [{"id": "db-mssql", "title": "Архитектура SQL Server"}]}
+      ]
+    }
+  ]
+}
