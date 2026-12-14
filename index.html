@@ -1,0 +1,425 @@
+<title>Тренажёр КТ М094</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Unbounded:wght@500;700&display=swap">
+<style>
+/* Layout: one narrow exam column; answer-sheet number grid on top, question card, sticky action bar. */
+:root{
+  --bg:#f3f5f8; --surface:#ffffff; --sunken:#e8ecf2; --line:#d3d9e3;
+  --fg:#18202c; --muted:#5a6577; --accent:#2f5bd3; --accent-fg:#ffffff; --accent-soft:#e3eafc;
+  --ok:#1f8a54; --ok-soft:#dff3e8; --warn:#b7791f; --warn-soft:#fbf0dc; --bad:#c23b3b; --bad-soft:#fbe4e4;
+  --code-bg:#eef1f6;
+  --f-display:"Unbounded","IBM Plex Sans",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11151c; --surface:#181e28; --sunken:#1f2633; --line:#2c3545;
+  --fg:#e6eaf1; --muted:#97a2b5; --accent:#7d9cff; --accent-fg:#0c1220; --accent-soft:#1f2a47;
+  --ok:#4cc488; --ok-soft:#163626; --warn:#e3b05a; --warn-soft:#3a2d15; --bad:#f07b7b; --bad-soft:#3d1c1e;
+  --code-bg:#121821; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11151c; --surface:#181e28; --sunken:#1f2633; --line:#2c3545;
+  --fg:#e6eaf1; --muted:#97a2b5; --accent:#7d9cff; --accent-fg:#0c1220; --accent-soft:#1f2a47;
+  --ok:#4cc488; --ok-soft:#163626; --warn:#e3b05a; --warn-soft:#3a2d15; --bad:#f07b7b; --bad-soft:#3d1c1e;
+  --code-bg:#121821; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 96px}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1,h2,h3{font-family:var(--f-display);font-weight:700;text-wrap:balance;margin:0;letter-spacing:-.01em}
+h1{font-size:1.6rem}
+h2{font-size:1.15rem}
+h3{font-size:1rem;font-weight:500}
+p{margin:0}
+.muted{color:var(--muted)}
+.eyebrow{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);padding:10px 16px}
+button:focus-visible,.opt:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent);font-weight:600}
+button.ghost{background:transparent}
+button:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.spacer{flex:1}
+
+/* home */
+.hero{display:flex;flex-direction:column;gap:8px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:.9rem}
+.facts dt{color:var(--muted)}
+.facts dd{margin:0;font-variant-numeric:tabular-nums}
+.variants{display:flex;flex-wrap:wrap;gap:8px}
+.variants button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 14px;min-width:96px}
+.variants .best{font-size:.75rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.mode{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;width:max-content;max-width:100%}
+.mode button{border:0;border-radius:0;padding:8px 14px;background:var(--surface)}
+.mode button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.notice{background:var(--warn-soft);border-radius:var(--r);padding:14px 16px;font-size:.9rem;display:flex;flex-direction:column;gap:6px}
+.notice strong{color:var(--warn)}
+
+/* exam */
+.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:10px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.timer{font-family:var(--f-mono);font-size:1.05rem;font-variant-numeric:tabular-nums;padding:4px 10px;border-radius:6px;background:var(--sunken)}
+.timer.low{background:var(--bad-soft);color:var(--bad)}
+.grid{display:flex;flex-wrap:wrap;gap:6px}
+.grid button{width:36px;height:32px;padding:0;font-size:.85rem;font-variant-numeric:tabular-nums;background:var(--surface)}
+.grid button.answered{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.grid button.current{outline:2px solid var(--fg);outline-offset:1px}
+.grid button.r2{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.grid button.r1{background:var(--warn-soft);border-color:var(--warn);color:var(--warn)}
+.grid button.r0{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.qcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:22px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.qhead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.qtext{font-size:1.05rem;font-weight:500;white-space:pre-wrap;overflow-wrap:anywhere}
+pre.code{margin:0;font-family:var(--f-mono);font-size:.9rem;background:var(--code-bg);border-radius:8px;padding:12px 14px;overflow-x:auto;white-space:pre}
+.qimg{background:#fff;border-radius:8px;padding:8px;width:max-content;max-width:100%}
+.qimg img{display:block}
+.hint{font-size:.8rem;color:var(--muted)}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);width:100%;min-width:0}
+.opt .let{font-family:var(--f-mono);font-weight:500;width:26px;height:26px;border-radius:6px;display:grid;place-items:center;background:var(--sunken);font-size:.85rem}
+.opt .txt{white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}
+.opt .txt.mono{font-family:var(--f-mono);font-size:.88rem}
+.opt[aria-checked="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.opt[aria-checked="true"] .let{background:var(--accent);color:var(--accent-fg)}
+.opt.correct{border-color:var(--ok);background:var(--ok-soft)}
+.opt.correct .let{background:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt.wrong .let{background:var(--bad);color:#fff}
+.opt.missed{border-style:dashed;border-color:var(--ok)}
+.opt:disabled{cursor:default;opacity:1}
+.explain{border-top:1px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:8px;font-size:.95rem}
+.verdict{font-weight:600}
+.verdict.v2{color:var(--ok)} .verdict.v1{color:var(--warn)} .verdict.v0{color:var(--bad)}
+.note{background:var(--warn-soft);border-radius:8px;padding:10px 12px;font-size:.88rem}
+.passage{background:var(--sunken);border-radius:8px;padding:10px 14px}
+.passage summary{cursor:pointer;font-weight:600;font-size:.9rem;color:var(--muted)}
+.ptext{margin-top:8px;white-space:pre-wrap;line-height:1.6;max-height:42vh;overflow-y:auto;font-size:.95rem}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);
+  padding:12px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.bar .inner{max-width:760px;margin:0 auto;display:flex;gap:10px;flex-wrap:wrap}
+.confirm{background:var(--warn-soft);border-radius:8px;padding:12px 14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+/* results */
+.score{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.score .big{font-family:var(--f-display);font-size:2.6rem;font-weight:700;font-variant-numeric:tabular-nums}
+.meter{height:10px;border-radius:5px;background:var(--sunken);overflow:hidden}
+.meter span{display:block;height:100%;background:var(--accent)}
+.stats{display:flex;gap:18px;flex-wrap:wrap;font-size:.9rem;font-variant-numeric:tabular-nums}
+.stats b{font-size:1.1rem}
+.review{display:flex;flex-direction:column;gap:14px}
+.filter{display:flex;gap:8px;flex-wrap:wrap}
+.filter button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.kbd{font-family:var(--f-mono);font-size:.78rem;padding:1px 5px;border:1px solid var(--line);border-radius:4px;background:var(--sunken)}
+@media (max-width:520px){h1{font-size:1.3rem}.qcard{padding:16px}.score .big{font-size:2.1rem}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="wrap" id="app"><p class="muted">Загружаю вопросы…</p></div>
+<div class="bar" id="bar" hidden><div class="inner" id="barInner"></div></div>
+
+<script>
+const LET = "ABCDEFGH";
+const SECTIONS = {
+  alg: {name:"Алгоритмы и структуры данных", short:"Алгоритмы", vars:["alg1","alg2","alg3"], n:30, min:60, max:30,
+        rule:"1 верный ответ из 5 · 1 балл"},
+  db:  {name:"Базы данных", short:"Базы данных", vars:["db1","db2","db3","db4"], n:20, min:50, max:40,
+        rule:"1–3 верных ответа · 2 / 1 / 0 баллов"},
+  tgo: {name:"ТГО — тест на готовность к обучению", short:"ТГО", vars:["tgo1","tgo2","tgo3","tgo4","tgo5","tgo6","tgo7","tgo8","tgo9"], n:30, min:50, max:30,
+        rule:"1 верный ответ · 1 балл · сравнение величин, логика, тексты"}
+};
+const NUM = {alg:"Предмет 1", db:"Предмет 2", tgo:"Общий блок"};
+let DATA = null;
+let mode = "exam";            // exam | train
+let S = null;                 // current session
+let timerId = null;
+
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem("ktm094:"+k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem("ktm094:"+k, JSON.stringify(v)); }catch(e){} }
+};
+mode = store.get("mode", "exam");
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function shuffle(a){ a = a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+function points(q, sel, sec){
+  if(sec !== "db") return (sel.length === 1 && q.a.includes(sel[0])) ? 1 : 0;
+  const missing = q.a.filter(i => !sel.includes(i)).length;
+  const extra = sel.filter(i => !q.a.includes(i)).length;
+  const err = missing + extra;
+  return err === 0 ? 2 : err === 1 ? 1 : 0;
+}
+function maxPts(sec){ return sec === "db" ? 2 : 1; }
+function qkey(x){ return x.q && x.q.id ? x.q.id : x.v+":"+x.i; }
+
+/* ---------- home ---------- */
+function home(){
+  clearInterval(timerId); S = null;
+  $("#bar").hidden = true;
+  const best = store.get("best", {});
+  const mistakes = store.get("mistakes", {});
+  const card = sec => {
+    const c = SECTIONS[sec];
+    const pre = sec === "tgo" ? "t" : sec;
+    const mcount = Object.keys(mistakes).filter(k => sec === "tgo" ? /^t\d/.test(k) : k.startsWith(sec)).length;
+    const uniq = sec === "tgo" ? new Set(c.vars.flatMap(v => DATA[v].map(q => q.id))).size : c.vars.length*c.n;
+    return `<section class="card">
+      <div><p class="eyebrow">${NUM[sec]}</p><h2>${c.name}</h2></div>
+      <dl class="facts">
+        <dt>Формат</dt><dd>${c.rule}</dd>
+        <dt>Объём</dt><dd>${c.n} заданий · ${c.min} мин · максимум ${c.max} баллов</dd>
+      </dl>
+      <div class="variants">
+        ${c.vars.map((v,i) => `<button type="button" data-start="${v}"><span>Вариант ${i+1}</span><span class="best">${best[v]!=null ? "лучший: "+best[v]+" / "+c.max : "ещё не решали"}</span></button>`).join("")}
+        <button type="button" data-start="${sec}-mix"><span>Смешанный</span><span class="best">случайные ${c.n} из ${uniq}</span></button>
+      </div>
+      <div class="row">
+        <button type="button" data-mist="${sec}" ${mcount ? "" : "disabled"}>Работа над ошибками · ${mcount}</button>
+      </div>
+    </section>`;
+  };
+  $("#app").innerHTML = `
+    <header class="hero">
+      <p class="eyebrow">Комплексное тестирование · магистратура · М094 Информационные технологии</p>
+      <h1>Тренажёр по профильным предметам</h1>
+      <p class="muted">170 вопросов пробного тестирования НЦТ 2024 года по профильным предметам и 165 уникальных заданий ТГО из пробников. К каждому вопросу есть ответ и объяснение.</p>
+    </header>
+    <div class="row">
+      <span class="muted">Режим:</span>
+      <div class="mode" role="group" aria-label="Режим">
+        <button type="button" data-mode="exam" aria-pressed="${mode==="exam"}">Экзамен · с таймером, ответы в конце</button>
+        <button type="button" data-mode="train" aria-pressed="${mode==="train"}">Тренировка · ответ сразу</button>
+      </div>
+    </div>
+    <div class="cards">${card("alg")}${card("db")}${card("tgo")}</div>
+    <div class="notice">
+      <p><strong>Как считаются баллы по БД.</strong> Все верные ответы — 2 балла, одна ошибка — 1 балл, две и больше — 0. Ошибкой считается и лишний отмеченный вариант, и пропущенный верный. Верных вариантов не больше трёх.</p>
+      <p><strong>О качестве вопросов.</strong> В пробнике есть вопросы с опечатками и неоднозначными формулировками. Там, где ответ спорный, под объяснением есть жёлтая пометка.</p>
+    </div>
+    <p class="hint">Клавиши: <span class="kbd">1</span>–<span class="kbd">8</span> или <span class="kbd">A</span>–<span class="kbd">H</span> выбирают вариант, <span class="kbd">←</span> <span class="kbd">→</span> переключают вопросы, <span class="kbd">Enter</span> проверяет ответ в тренировке. Прогресс хранится только в этом браузере.</p>`;
+  document.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { mode = b.dataset.mode; store.set("mode", mode); home(); });
+  document.querySelectorAll("[data-start]").forEach(b => b.onclick = () => start(b.dataset.start));
+  document.querySelectorAll("[data-mist]").forEach(b => b.onclick = () => start("mist-"+b.dataset.mist));
+  window.scrollTo(0,0);
+}
+
+/* ---------- session ---------- */
+function start(key){
+  let sec, items, title;
+  if(key.endsWith("-mix") || key.startsWith("mist-")){
+    sec = key.startsWith("mist-") ? key.slice(5) : key.slice(0, -4);
+    const c = SECTIONS[sec];
+    const seen = new Set();
+    const all = c.vars.flatMap(v => DATA[v].map((q,i) => ({v, i, q}))).filter(x => { const k = qkey(x); if(seen.has(k)) return false; seen.add(k); return true; });
+    if(key.startsWith("mist-")){
+      const m = store.get("mistakes", {});
+      items = shuffle(all.filter(x => m[qkey(x)]));
+      title = "Работа над ошибками";
+    } else {
+      // keep questions on the same text together, ordered after the standalone ones
+      const pick = shuffle(all).slice(0, c.n);
+      items = pick.filter(x => !x.q.pk).concat(pick.filter(x => x.q.pk).sort((a,b) => (a.q.pk > b.q.pk) - (a.q.pk < b.q.pk)));
+      title = "Смешанный вариант";
+    }
+  } else {
+    sec = key.replace(/\d/g, "");
+    items = DATA[key].map((q,i) => ({v:key, i}));
+    title = "Вариант " + key.replace(/\D/g, "");
+  }
+  const c = SECTIONS[sec];
+  S = { key, sec, title, items: items.map(x => ({...x, q: DATA[x.v][x.i], sel: [], checked: false})),
+        cur: 0, mode, ends: Date.now() + (items.length / c.n) * c.min * 60000, done: false, confirm: false };
+  clearInterval(timerId);
+  if(mode === "exam") timerId = setInterval(tick, 1000);
+  render();
+}
+
+function tick(){
+  if(!S || S.done) return;
+  const left = Math.max(0, S.ends - Date.now());
+  const el = $("#timer");
+  if(el){ el.textContent = fmt(left); el.classList.toggle("low", left < 5*60000); }
+  if(left <= 0) finish();
+}
+function fmt(ms){ const s = Math.ceil(ms/1000); return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0"); }
+
+function qBody(it, reveal){
+  const q = it.q, sec = S.sec;
+  const nl = q.q.indexOf("\n");
+  const lead = nl === -1 ? q.q : q.q.slice(0, nl);
+  const rest = nl === -1 ? "" : q.q.slice(nl+1);
+  const opts = q.o.map((o, j) => {
+    let cls = "";
+    if(reveal){
+      const isC = q.a.includes(j), isS = it.sel.includes(j);
+      cls = isC && isS ? "correct" : (!isC && isS ? "wrong" : (isC ? "correct missed" : ""));
+    }
+    const mono = sec !== "tgo" && /[;(){}=<>*]|select|insert|update|create|for ?\(/i.test(o);
+    return `<button type="button" class="opt ${cls}" role="${sec!=="db"?"radio":"checkbox"}" aria-checked="${it.sel.includes(j)}" data-opt="${j}" ${reveal?"disabled":""}>
+      <span class="let">${LET[j]}</span><span class="txt ${mono?"mono":""}">${esc(o)}</span></button>`;
+  }).join("");
+  let exp = "";
+  if(reveal){
+    const p = points(q, it.sel, sec), mx = maxPts(sec);
+    const v = sec !== "db" ? (p ? "v2" : "v0") : "v"+p;
+    const word = p === mx ? "Верно" : (p ? "Частично верно" : (it.sel.length ? "Неверно" : "Нет ответа"));
+    exp = `<div class="explain">
+      <p class="verdict ${v}">${word} · ${p} из ${mx} ${mx===1?"балла":"баллов"} · правильно: ${q.a.map(i=>LET[i]).join(", ")}</p>
+      <p>${esc(q.e)}</p>
+      ${q.n ? `<p class="note">${esc(q.n)}</p>` : ""}
+    </div>`;
+  }
+  const passage = q.pk && DATA._passages ? DATA._passages[q.pk] : "";
+  const plain = sec === "tgo";
+  return `
+    ${passage ? `<details class="passage" ${reveal ? "" : "open"}><summary>Текст к заданию</summary><div class="ptext">${esc(passage)}</div></details>` : ""}
+    <div class="qtext">${esc(plain ? q.q : lead)}</div>
+    ${rest && !plain ? `<pre class="code">${esc(rest)}</pre>` : ""}
+    ${q.img ? `<div class="qimg"><img src="${q.img}" alt="Иллюстрация к вопросу"></div>` : ""}
+    ${sec === "db" ? `<p class="hint">Один или несколько правильных ответов (не более трёх)</p>` : ""}
+    <div class="opts" role="${sec!=="db"?"radiogroup":"group"}">${opts}</div>
+    ${exp}`;
+}
+
+function render(){
+  if(S.done) return results();
+  const c = SECTIONS[S.sec], it = S.items[S.cur];
+  const reveal = S.mode === "train" && it.checked;
+  const gridBtns = S.items.map((x, k) => {
+    let cls = x.sel.length ? "answered" : "";
+    if(S.mode === "train" && x.checked){ const p = points(x.q, x.sel, S.sec); cls = S.sec!=="db" ? (p?"r2":"r0") : "r"+p; }
+    return `<button type="button" class="${cls} ${k===S.cur?"current":""}" data-go="${k}" aria-label="Вопрос ${k+1}">${k+1}</button>`;
+  }).join("");
+  $("#app").innerHTML = `
+    <div class="topbar">
+      <div class="row">
+        <button type="button" class="ghost" id="exit">← Меню</button>
+        <strong>${c.short} · ${S.title}</strong>
+        <span class="spacer"></span>
+        ${S.mode === "exam" ? `<span class="timer" id="timer">${fmt(S.ends - Date.now())}</span>` : `<span class="muted">Тренировка</span>`}
+      </div>
+      <div class="grid">${gridBtns}</div>
+    </div>
+    ${S.confirm ? `<div class="confirm" id="confirmBox"><span>Без ответа: ${S.items.filter(x=>!x.sel.length).length}. Завершить тест?</span><span class="spacer"></span><button type="button" id="cNo">Вернуться</button><button type="button" class="primary" id="cYes">Завершить</button></div>` : ""}
+    <article class="qcard">
+      <div class="qhead"><span class="eyebrow">Вопрос ${S.cur+1} из ${S.items.length}</span>${S.key.includes("mix")||S.key.startsWith("mist") ? `<span class="eyebrow">${it.v.replace(/\D/g,"")}-й вариант, №${it.i+1}</span>` : ""}</div>
+      ${qBody(it, reveal)}
+    </article>`;
+  const last = S.cur === S.items.length - 1;
+  let bar = `<button type="button" id="prev" ${S.cur===0?"disabled":""}>← Назад</button><span class="spacer"></span>`;
+  if(S.mode === "train" && !it.checked) bar += `<button type="button" class="primary" id="check" ${it.sel.length?"":"disabled"}>Проверить</button>`;
+  else if(!last) bar += `<button type="button" class="primary" id="next">Дальше →</button>`;
+  if(S.mode === "exam" || last) bar += `<button type="button" id="finish" ${S.mode==="train"&&last&&it.checked?'class="primary"':""}>Завершить</button>`;
+  $("#barInner").innerHTML = bar;
+  $("#bar").hidden = false;
+
+  $("#exit").onclick = () => { if(confirmExit()) home(); };
+  document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(+b.dataset.go));
+  document.querySelectorAll("[data-opt]").forEach(b => b.onclick = () => pick(+b.dataset.opt));
+  const on = (id, f) => { const e = document.getElementById(id); if(e) e.onclick = f; };
+  on("prev", () => go(S.cur-1)); on("next", () => go(S.cur+1)); on("check", check);
+  on("finish", () => { if(S.mode==="exam" && S.items.some(x=>!x.sel.length)){ S.confirm = true; render(); window.scrollTo(0,0); } else finish(); });
+  on("cNo", () => { S.confirm = false; render(); }); on("cYes", finish);
+}
+let exitArmed = 0;
+function confirmExit(){
+  if(!S || S.done || !S.items.some(x => x.sel.length)) return true;
+  if(Date.now() - exitArmed < 3000) return true;
+  exitArmed = Date.now();
+  const b = $("#exit"); if(b) b.textContent = "Нажмите ещё раз, чтобы выйти";
+  return false;
+}
+function go(k){ if(k<0 || k>=S.items.length) return; S.cur = k; S.confirm = false; render(); }
+function pick(j){
+  const it = S.items[S.cur];
+  if(S.mode === "train" && it.checked) return;
+  if(S.sec !== "db") it.sel = it.sel[0] === j ? [] : [j];
+  else if(it.sel.includes(j)) it.sel = it.sel.filter(x => x !== j);
+  else if(it.sel.length < 3) it.sel = [...it.sel, j].sort();
+  render();
+}
+function check(){
+  const it = S.items[S.cur];
+  if(!it.sel.length || it.checked) return;
+  it.checked = true; remember(it); render();
+}
+function remember(it){
+  const m = store.get("mistakes", {}), id = qkey(it);
+  if(points(it.q, it.sel, S.sec) === maxPts(S.sec)) delete m[id]; else m[id] = 1;
+  store.set("mistakes", m);
+}
+function finish(){
+  clearInterval(timerId);
+  S.done = true; S.confirm = false;
+  S.items.forEach(it => { if(!it.checked){ it.checked = true; remember(it); } });
+  const total = S.items.reduce((s, it) => s + points(it.q, it.sel, S.sec), 0);
+  S.total = total;
+  if(/^(alg|db)\d$/.test(S.key)){ const b = store.get("best", {}); if(b[S.key]==null || total > b[S.key]) b[S.key] = total; store.set("best", b); }
+  S.filter = "wrong";
+  results();
+}
+
+/* ---------- results ---------- */
+function results(){
+  const c = SECTIONS[S.sec], mx = S.items.length * maxPts(S.sec);
+  const pct = Math.round(S.total / mx * 100);
+  const full = S.items.filter(it => points(it.q,it.sel,S.sec) === maxPts(S.sec)).length;
+  const part = S.sec === "db" ? S.items.filter(it => points(it.q,it.sel,S.sec) === 1).length : 0;
+  const empty = S.items.filter(it => !it.sel.length).length;
+  const list = S.items.map((it, k) => ({it, k})).filter(({it}) => S.filter === "all" || points(it.q,it.sel,S.sec) < maxPts(S.sec));
+  $("#bar").hidden = true;
+  $("#app").innerHTML = `
+    <div class="row"><button type="button" class="ghost" id="exit">← Меню</button></div>
+    <section class="card">
+      <p class="eyebrow">${c.short} · ${S.title}</p>
+      <div class="score"><span class="big">${S.total} / ${mx}</span><span class="muted">${pct}%</span></div>
+      <div class="meter" aria-hidden="true"><span style="width:${pct}%"></span></div>
+      <div class="stats">
+        <span>Полностью верно: <b>${full}</b></span>
+        ${S.sec==="db" ? `<span>Частично (1 балл): <b>${part}</b></span>` : ""}
+        <span>Без ответа: <b>${empty}</b></span>
+      </div>
+      <div class="row">
+        <button type="button" class="primary" id="again">Пройти ещё раз</button>
+        <button type="button" id="mist">Работа над ошибками</button>
+      </div>
+    </section>
+    <div class="row">
+      <h2>Разбор</h2><span class="spacer"></span>
+      <div class="filter">
+        <button type="button" data-f="wrong" aria-pressed="${S.filter==="wrong"}">Только ошибки</button>
+        <button type="button" data-f="all" aria-pressed="${S.filter==="all"}">Все вопросы</button>
+      </div>
+    </div>
+    <div class="review">
+      ${list.length ? list.map(({it,k}) => `<article class="qcard"><div class="qhead"><span class="eyebrow">Вопрос ${k+1}</span></div>${qBody(it, true)}</article>`).join("")
+        : `<p class="muted">Ошибок нет. Можно открыть все вопросы, чтобы перечитать объяснения.</p>`}
+    </div>`;
+  $("#exit").onclick = home;
+  $("#again").onclick = () => start(S.key);
+  $("#mist").onclick = () => start("mist-"+S.sec);
+  document.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { S.filter = b.dataset.f; results(); });
+  window.scrollTo(0,0);
+}
+
+document.addEventListener("keydown", e => {
+  if(!S || S.done || e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key;
+  let idx = "12345678".indexOf(k);
+  if(idx < 0) idx = "abcdefgh".indexOf(k.toLowerCase());
+  if(idx < 0) idx = "фисвуапр".indexOf(k.toLowerCase()); // A–H on a Russian layout
+  if(idx >= 0 && idx < S.items[S.cur].q.o.length){ pick(idx); e.preventDefault(); return; }
+  if(k === "ArrowRight"){ go(S.cur+1); e.preventDefault(); }
+  else if(k === "ArrowLeft"){ go(S.cur-1); e.preventDefault(); }
+  else if(k === "Enter" && S.mode === "train"){ const it = S.items[S.cur]; if(!it.checked) check(); else go(S.cur+1); e.preventDefault(); }
+});
+
+fetch("questions.json").then(r => { if(!r.ok) throw new Error(r.status); return r.json(); })
+  .then(d => { DATA = d; home(); })
+  .catch(() => { $("#app").innerHTML = `<p>Не удалось загрузить вопросы. Обновите страницу.</p>`; });
+</script>
