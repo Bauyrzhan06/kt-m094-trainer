@@ -140,15 +140,12 @@ python build.py
 
 ## 6. Текущий статус и план дальнейших работ
 
-### Готово (22 темы: весь Предмет 1 + 5 тем Предмета 2)
+### Готово (33 из 33 тем — оба профильных предмета закрыты полностью!)
 - [x] Шаг 1: рабочая папка под git, декларативный формат тем, `_catalog.json`, `build.py`, hash-роутинг, каталог тем, хранение прогресса с порогом 90 %.
 - [x] Шаг 2: пилотный модуль **«Бинарный поиск»** (`topics/binary-search.json`).
-- [x] Шаг 3 (полностью закрыт Предмет 1 «Алгоритмы и структуры данных» — 17 из 17 тем, плюс 5 ключевых тем БД):
-  - Алгоритмы (все 17 тем): `alg-lang`, `alg-ops`, `alg-struct`, `alg-func`, `binary-search`, `sorting`, `complexity`, `alg-linear`, `hash-tables`, `trees-heap`, `graphs`, `c-lang`, `priority-queue`, `regex`, `bucket-sort`, `dp-knapsack`, `automata`.
-  - Базы данных (5 тем): `db-norm`, `db-group`, `db-subq`, `db-integrity`, `db-mssql`.
-
-### Что можно добавить дальше
-- Оставшиеся темы БД: `db-relmodel`, `db-arch`, `db-relops`, `db-er`, `db-fd`, `db-fk`, `db-agg`, `db-where`, `db-join`, `db-dml`, `db-design`.
+- [x] Шаг 3: полностью закрыты оба профильных предмета спецификации КТ М094 (2024):
+  - **Алгоритмы и структуры данных (17 / 17):** `alg-lang`, `alg-ops`, `alg-struct`, `alg-func`, `binary-search`, `sorting`, `complexity`, `alg-linear`, `hash-tables`, `trees-heap`, `graphs`, `c-lang`, `priority-queue`, `regex`, `bucket-sort`, `dp-knapsack`, `automata`.
+  - **Базы данных (16 / 16):** `db-relmodel`, `db-integrity`, `db-arch`, `db-relops`, `db-er`, `db-fd`, `db-fk`, `db-agg`, `db-where`, `db-group`, `db-join`, `db-dml`, `db-subq`, `db-design`, `db-norm`, `db-mssql`.
 
 ### Известные ограничения / идеи на будущее
 - Для тем с несколькими ответами (БД) в `practice` сейчас зачёт строгий (все верные = 1, иначе 0). При добавлении тем БД стоит решить, оставить ли строгий зачёт или показывать баллы 2/1/0 как на экзамене.
