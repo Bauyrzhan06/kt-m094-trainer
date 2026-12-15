@@ -19,6 +19,7 @@ TOPICS = ROOT / "topics"
 QUESTIONS = ROOT / "questions.json"
 INDEX = ROOT / "index.html"
 OFFLINE = ROOT / "dist" / "Тренажёр КТ М094.html"
+MAIN_OFFLINE = ROOT.parent / "Тренажёр КТ М094.html"
 
 FETCH_CALL = 'fetch("questions.json").then(r => { if(!r.ok) throw new Error(r.status); return r.json(); })'
 THEORY_TYPES = {"text", "code", "table", "trap", "todo", "demo"}
@@ -126,6 +127,9 @@ def main():
     OFFLINE.parent.mkdir(exist_ok=True)
     OFFLINE.write_text(offline, encoding="utf-8", newline="\n")
     print(f"Офлайн-версия: {OFFLINE.relative_to(ROOT)}")
+    if MAIN_OFFLINE.parent.exists():
+        MAIN_OFFLINE.write_text(offline, encoding="utf-8", newline="\n")
+        print(f"Основная офлайн-версия: {MAIN_OFFLINE}")
 
 
 if __name__ == "__main__":
