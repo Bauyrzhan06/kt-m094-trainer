@@ -1,3 +1,7 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Тренажёр КТ М094</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@600;700;800&display=swap">
@@ -221,7 +225,7 @@ input.num.ok{border-color:var(--ok);background:var(--ok-soft)} input.num.bad{bor
 @media (max-width:520px){h1{font-size:1.5rem}.qcard,.card{padding:16px}.score .big{font-size:2.2rem}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
-
+</head><body>
 <div class="wrap" id="app"><p class="muted">Загружаю вопросы…</p></div>
 <div class="bar" id="bar" hidden><div class="inner" id="barInner"></div></div>
 
@@ -1185,3 +1189,4 @@ fetch("questions.json").then(r => { if(!r.ok) throw new Error(r.status); return 
   .then(d => { DATA = d; route(); })
   .catch(() => { $("#app").innerHTML = `<p>Не удалось загрузить вопросы. Обновите страницу.</p>`; });
 </script>
+</body></html>

@@ -112,17 +112,14 @@ def main():
     QUESTIONS.write_text(payload, encoding="utf-8", newline="\n")
     print(f"questions.json обновлён ({len(payload) // 1024} КБ)")
 
-    head, sep, body = html.partition("</style>\n")
+    head, sep, body = html.partition("<body>\n")
     if not sep:
-        sys.exit("index.html: не найден конец <style>")
+        sys.exit("index.html: не найден тег <body>")
     embedded = payload.replace("</", "<\\/")
     offline = (
-        '<!doctype html>\n<html lang="ru"><head><meta charset="utf-8">'
-        '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
-        + head + "</style>\n</head><body>\n"
+        head + sep
         + "<script>window.__QDATA = " + embedded + ";</script>\n"
         + body.replace(FETCH_CALL, "Promise.resolve(window.__QDATA)")
-        + "\n</body></html>\n"
     )
     OFFLINE.parent.mkdir(exist_ok=True)
     OFFLINE.write_text(offline, encoding="utf-8", newline="\n")
