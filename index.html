@@ -51,6 +51,15 @@ button.primary:hover:not(:disabled){background:var(--accent-hover);border-color:
 button.ghost{background:transparent;border-color:transparent;color:var(--muted);padding-inline:10px}
 button.ghost:hover:not(:disabled){background:var(--sunken);color:var(--fg);border-color:transparent}
 button:disabled{opacity:.45;cursor:default}
+a.btn-link{
+  display:inline-flex;align-items:center;gap:6px;text-decoration:none;
+  font:inherit;font-size:.92rem;font-weight:500;cursor:pointer;border-radius:10px;
+  border:1px solid var(--accent-border);background:var(--accent-soft);color:var(--accent);
+  padding:9px 14px;transition:background .15s,border-color .15s,color .15s,transform .12s;
+}
+a.btn-link:hover{background:#d7eee9;border-color:var(--accent);color:var(--accent-hover)}
+a.btn-link:active{transform:translateY(1px)}
+a.btn-link:focus-visible{outline:3px solid var(--accent-border);outline-offset:2px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .spacer{flex:1}
 
@@ -233,13 +242,20 @@ input.num.ok{border-color:var(--ok);background:var(--ok-soft)} input.num.bad{bor
 const LET = "ABCDEFGH";
 const SECTIONS = {
   alg: {name:"Алгоритмы и структуры данных", short:"Алгоритмы", vars:["alg1","alg2","alg3"], n:30, min:60, max:30,
-        rule:"1 верный ответ из 5 · 1 балл"},
+        rule:"1 верный ответ из 5 · 1 балл",
+        miro:"https://miro.com/app/board/uXjVEIswpWU=/"},
   db:  {name:"Базы данных", short:"Базы данных", vars:["db1","db2","db3","db4"], n:20, min:50, max:40,
-        rule:"1–3 верных ответа · 2 / 1 / 0 баллов"},
+        rule:"1–3 верных ответа · 2 / 1 / 0 баллов",
+        miro:"https://miro.com/app/board/uXjVEN-q9YM=/"},
   tgo: {name:"ТГО — тест на готовность к обучению", short:"ТГО", vars:["tgo1","tgo2","tgo3","tgo4","tgo5","tgo6","tgo7","tgo8","tgo9"], n:30, min:50, max:30,
         rule:"1 верный ответ · 1 балл · сравнение величин, логика, тексты"}
 };
 const NUM = {alg:"Предмет 1", db:"Предмет 2", tgo:"Общий блок"};
+function miroLink(sec, label){
+  const url = SECTIONS[sec] && SECTIONS[sec].miro;
+  if(!url) return "";
+  return `<a class="btn-link" href="${url}" target="_blank" rel="noopener noreferrer">${esc(label || "Доска в Miro")} ↗</a>`;
+}
 let DATA = null;
 let mode = "exam";            // exam | train
 let S = null;                 // current session
@@ -290,6 +306,7 @@ function home(){
       </div>
       <div class="row">
         <button type="button" data-mist="${sec}" ${mcount ? "" : "disabled"}>Работа над ошибками · ${mcount}</button>
+        ${miroLink(sec, "Конспект в Miro")}
       </div>
     </section>`;
   };
@@ -592,7 +609,11 @@ function topicsCard(){
     <div><p class="eyebrow">Изучение тем</p><h2>Теория и упражнения по темам КТ</h2></div>
     <p class="muted">Темы из спецификации: краткая теория, пошаговая трассировка алгоритмов, расчётные задачи и вопросы в стиле КТ с разбором каждого варианта.</p>
     <dl class="facts"><dt>С материалами</dt><dd>${ready.length} из ${all.length} тем</dd><dt>Пройдено</dt><dd>${done}</dd></dl>
-    <div class="row"><button type="button" class="primary" id="openTopics">Открыть каталог тем</button></div>
+    <div class="row">
+      <button type="button" class="primary" id="openTopics">Открыть каталог тем</button>
+      ${miroLink("alg", "Miro: Алгоритмы")}
+      ${miroLink("db", "Miro: Базы данных")}
+    </div>
   </section>`;
 }
 function topicsView(){
@@ -614,8 +635,12 @@ function topicsView(){
         }).join("")}</div>
       </div>`).join("");
     return `<section class="card">
-      <div><p class="eyebrow">${NUM[b.id] || ""}</p><h2>${esc(b.title)}</h2>
-        <p class="hint">Тем с материалами: ${ready.length} · пройдено: ${done}</p></div>
+      <div class="row">
+        <div><p class="eyebrow">${NUM[b.id] || ""}</p><h2>${esc(b.title)}</h2>
+          <p class="hint">Тем с материалами: ${ready.length} · пройдено: ${done}</p></div>
+        <span class="spacer"></span>
+        ${miroLink(b.id, "Доска в Miro")}
+      </div>
       ${secs}
     </section>`;
   }).join("");
@@ -681,7 +706,10 @@ function topicProgressCard(t, p){
       <dt>Упражнения</dt><dd>верно ${p.solved} из ${p.total} · для зачёта нужно ${p.need} (${Math.round(p.pass*100)} %)</dd>
     </dl>
     <div class="meter" aria-hidden="true"><span style="width:${pct}%"></span></div>
-    <div class="row"><button type="button" class="primary" data-practice>К практике · ${p.total} ${plural(p.total, "упражнение", "упражнения", "упражнений")}</button></div>
+    <div class="row">
+      <button type="button" class="primary" data-practice>К практике · ${p.total} ${plural(p.total, "упражнение", "упражнения", "упражнений")}</button>
+      ${miroLink(t.block, "Конспект в Miro")}
+    </div>
   </section>`;
 }
 
