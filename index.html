@@ -231,6 +231,26 @@ input.num.ok{border-color:var(--ok);background:var(--ok-soft)} input.num.bad{bor
 .oelist .c{color:var(--ok)}
 .grid button.p2{border-color:var(--ok)}
 .grid button.p0{border-color:var(--bad)}
+/* spec page */
+.diffbar{display:flex;height:12px;border-radius:999px;overflow:hidden;background:var(--sunken);gap:2px}
+.diffbar .segA{background:var(--ok)}
+.diffbar .segB{background:#d97706}
+.diffbar .segC{background:var(--bad)}
+.diffleg{display:flex;flex-wrap:wrap;gap:12px;font-size:.86rem;font-variant-numeric:tabular-nums}
+.diffleg span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:10px;height:10px;border-radius:999px;display:inline-block}
+.dot.A{background:var(--ok)} .dot.B{background:#d97706} .dot.C{background:var(--bad)}
+.lvl{display:inline-flex;align-items:center;gap:4px;font-family:var(--f-mono);font-size:.78rem;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.lvl.A{background:var(--ok-soft);color:var(--ok)}
+.lvl.B{background:var(--warn-soft);color:var(--warn)}
+.lvl.C{background:var(--bad-soft);color:var(--bad)}
+.lvls{display:flex;flex-wrap:wrap;gap:5px}
+.spec-title{font-weight:600;color:var(--fg)}
+.spec-sub{font-size:.83rem;color:var(--muted);margin-top:3px;line-height:1.45}
+.spec-jump{display:inline-flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.spec-chip{font-size:.78rem;padding:3px 9px;border-radius:999px;background:var(--accent-soft);border:1px solid var(--accent-border);color:var(--accent);font-weight:500}
+.spec-chip:hover:not(:disabled){background:#d7eee9;border-color:var(--accent);color:var(--accent-hover)}
+.litlist{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:4px;font-size:.86rem;color:var(--muted)}
 @media (max-width:520px){h1{font-size:1.5rem}.qcard,.card{padding:16px}.score .big{font-size:2.2rem}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -334,6 +354,7 @@ function home(){
   document.querySelectorAll("[data-start]").forEach(b => b.onclick = () => start(b.dataset.start));
   document.querySelectorAll("[data-mist]").forEach(b => b.onclick = () => start("mist-"+b.dataset.mist));
   $("#openTopics").onclick = () => nav("#/topics");
+  const openSpec = $("#openSpec"); if(openSpec) openSpec.onclick = () => nav("#/spec");
   window.scrollTo(0,0);
 }
 
@@ -579,12 +600,13 @@ function md(s){
 }
 
 /* ---------- routing ---------- */
-// #/ home · #/topics catalog · #/topic/<id> theory · #/topic/<id>/practice. Exam sessions keep the hash of the home page.
+// #/ home · #/spec specification · #/topics catalog · #/topic/<id> theory · #/topic/<id>/practice. Exam sessions keep the hash of the home page.
 const curHashOf = () => location.hash || "#/";
 let curHash = curHashOf();
 function nav(h){ if(curHashOf() === h) route(); else location.hash = h; }
 function route(){
   curHash = curHashOf();
+  if(curHash === "#/spec") return specView();
   const m = curHash.match(/^#\/(topics|topic\/([\w-]+)(\/practice)?)$/);
   if(!m) return home();
   if(m[1] === "topics") return topicsView();
@@ -611,6 +633,7 @@ function topicsCard(){
     <dl class="facts"><dt>С материалами</dt><dd>${ready.length} из ${all.length} тем</dd><dt>Пройдено</dt><dd>${done}</dd></dl>
     <div class="row">
       <button type="button" class="primary" id="openTopics">Открыть каталог тем</button>
+      <button type="button" id="openSpec">Спецификация КТ 2024</button>
       ${miroLink("alg", "Miro: Алгоритмы")}
       ${miroLink("db", "Miro: Базы данных")}
     </div>
@@ -645,7 +668,11 @@ function topicsView(){
     </section>`;
   }).join("");
   $("#app").innerHTML = `
-    <div class="row"><button type="button" class="ghost" id="exit">← Меню</button></div>
+    <div class="row">
+      <button type="button" class="ghost" id="exit">← Меню</button>
+      <span class="spacer"></span>
+      <button type="button" id="openSpec">Спецификация КТ 2024</button>
+    </div>
     <header class="hero">
       <p class="eyebrow">Изучение тем · по спецификации КТ М094 (2024)</p>
       <h1>Каталог тем</h1>
@@ -653,6 +680,206 @@ function topicsView(){
     </header>
     ${blocks}`;
   $("#exit").onclick = () => nav("#/");
+  $("#openSpec").onclick = () => nav("#/spec");
+  document.querySelectorAll("[data-topic]").forEach(b => b.onclick = () => nav("#/topic/" + b.dataset.topic));
+  window.scrollTo(0,0);
+}
+
+/* ---------- official specification (2024) ---------- */
+const SPEC = {
+  alg: {
+    title: "Алгоритмы и структуры данных",
+    total: 30, min: 60, perQ: "2 мин", maxPts: 30,
+    format: "1 верный ответ из 5",
+    scoring: "1 балл за верный ответ, 0 за неверный",
+    dist: {A: 9, B: 12, C: 9},
+    rows: [
+      {n:1, t:"Базовый процедурно-ориентированный алгоритмический язык", sub:"Алфавит, правила записи, типы данных, константы, переменные, метки, арифметические и логические выражения, линейные, разветвляющиеся, циклические и вложенные структуры.", A:2, B:1, C:0, ids:["alg-lang"]},
+      {n:2, t:"Операторы алгоритмического языка. Структура программы", sub:"Классификация операторов, присваивание, операторы управления, ввод-вывод, структура программы, переход от схемы алгоритма к схеме программы.", A:2, B:1, C:0, ids:["alg-ops"]},
+      {n:3, t:"Программирование различных структур алгоритмов", sub:"Линейные, разветвляющиеся и циклические алгоритмы, числовые массивы, упорядочение, ввод-вывод массивов, строковые и символьные данные.", A:2, B:1, C:0, ids:["alg-struct"]},
+      {n:4, t:"Функции и рекурсивные функции", sub:"Объявление функций, void, аргументы, передача массива в функцию, перегрузка функций, рекурсия.", A:1, B:2, C:0, ids:["alg-func"]},
+      {n:5, t:"Алгоритмы сортировки и поиска", sub:"Линейный и двоичный поиск; пузырьковая, вставками, выбором, подсчётом, поразрядная, слиянием, быстрая, сортировка кучей.", A:1, B:2, C:0, ids:["binary-search","sorting"]},
+      {n:6, t:"Оценка сложности алгоритмов", sub:"O(1), O(n), O(log n), O(n log n), O(n²), O(n³), O(2ⁿ), O(n!).", A:1, B:1, C:1, ids:["complexity"]},
+      {n:7, t:"Линейные структуры данных", sub:"Массивы, стеки, очереди, списки, связные и двусвязные списки.", A:0, B:1, C:2, ids:["alg-linear"]},
+      {n:8, t:"Хэш-таблицы и хэш-функции", sub:"Производительность, дизайн хэш-функций, разрешение коллизий: цепочки, открытая адресация, линейное/квадратичное пробирование, двойное хеширование.", A:0, B:1, C:2, ids:["hash-tables"]},
+      {n:9, t:"Дерево и двоичная куча", sub:"Наивное бинарное дерево, сбалансированные деревья, дерево выражений, BST, AVL-деревья, красно-чёрное дерево, двоичная куча.", A:0, B:1, C:2, ids:["trees-heap"]},
+      {n:10, t:"Графы и графовые алгоритмы", sub:"Понятие и работа с графами, BFS и DFS, Беллман-Форд, Дейкстра, Флойд, Прим, Крускал.", A:0, B:1, C:2, ids:["graphs"]}
+    ],
+    extra: [
+      {label:"Язык C (библиотеки, типы, память, указатели, структуры, регистры, сдвиги)", id:"c-lang"},
+      {label:"Приоритетная очередь", id:"priority-queue"},
+      {label:"Регулярные выражения и лексемы", id:"regex"},
+      {label:"Блочная сортировка (Bucket Sort)", id:"bucket-sort"},
+      {label:"Динамическое программирование: задача о ранце", id:"dp-knapsack"},
+      {label:"Конечные автоматы", id:"automata"}
+    ],
+    lit: [
+      "Дейтел Х.М. Как программировать на C++, 10-е изд., Prentice Hall, 2017",
+      "Кнут Д.Э. Искусство программирования. Т. 2 (Получисленные алгоритмы) и Т. 3 (Сортировка и поиск)",
+      "Эккель Б. Thinking in C++, Vol. 1, 2nd Ed., 2015",
+      "Ахо А., Хопкрофт Дж., Ульман Дж. Структуры данных и алгоритмы, Вильямс, 2016",
+      "Лафоре Р. ООП в C++ (2018); Структуры данных и алгоритмы в Java (2018)",
+      "Седжвик Р. Фундаментальные алгоритмы на C, ДиаСофтЮП, 2003",
+      "Керниган Б., Ритчи Д. Язык программирования C, 3-е изд., 2001",
+      "Хайнеман Дж. и др. Алгоритмы. Справочник с примерами (C, C++, Java, Python), 2017",
+      "Стивенс Р. Алгоритмы. Теория и практическое применение, 2016",
+      "Пащенко Г.Н. Tutorial on course «Algorithms, data structures and programming», Алматы, 2017",
+      "Y. Daniel Liang. Introduction to Programming with C++ (3rd Ed.), 2015",
+      "Фофанов О.Б. (2014); Курносов М.Г. (2015); Назаренко П.А. (2015); Ремизова О.И. (2021); Сейкетов А.Ж. и др. (2017); Мақашев Е.П. (2014)"
+    ]
+  },
+  db: {
+    title: "Базы данных",
+    total: 20, min: 50, perQ: "2,5 мин", maxPts: 40,
+    format: "1 или несколько верных ответов (до 3)",
+    scoring: "все верные = 2 балла; 1 ошибка = 1 балл; ≥ 2 ошибок = 0 баллов (ошибкой считается и лишний, и пропущенный ответ)",
+    dist: {A: 5, B: 9, C: 6},
+    rows: [
+      {n:1, t:"Реляционная модель данных, реляционная алгебра, реляционное исчисление", lvl:"A", q:1, id:"db-relmodel"},
+      {n:2, t:"Обеспечение целостности данных: целостность отношения, доменная, ссылочная, семантическая", lvl:"B", q:2, id:"db-integrity"},
+      {n:3, t:"Архитектура СУБД: «файл-сервер», «клиент-сервер», трёхуровневая архитектура", lvl:"A", q:1, id:"db-arch"},
+      {n:4, t:"Операции реляционной алгебры: объединение, пересечение, разность, декартово произведение, выборка, проекция, соединение", lvl:"A", q:1, id:"db-relops"},
+      {n:5, t:"E/R модель данных, сущности, элементы ER-диаграммы", lvl:"A", q:1, id:"db-er"},
+      {n:6, t:"Функциональная зависимость и выделение первичного ключа из потенциального", lvl:"B", q:1, id:"db-fd"},
+      {n:7, t:"Типы связей между отношениями, добавление внешнего ключа", lvl:"B", q:1, id:"db-fk"},
+      {n:8, t:"Агрегатные функции SQL", lvl:"B", q:1, id:"db-agg"},
+      {n:9, t:"Фильтрация и поиск данных в БД", lvl:"B", q:1, id:"db-where"},
+      {n:10, t:"Сортировка и группировка результатов SQL-запросов", lvl:"B", q:2, id:"db-group"},
+      {n:11, t:"Выборка данных из одной и нескольких таблиц (SQL), функции агрегирования", lvl:"B", q:1, id:"db-join"},
+      {n:12, t:"Интерактивный режим работы с БД: создание, редактирование и удаление таблиц", lvl:"A", q:1, id:"db-dml"},
+      {n:13, t:"Вложенные и связанные подзапросы SQL", lvl:"C", q:2, id:"db-subq"},
+      {n:14, t:"Этапы проектирования БД: концептуальное, логическое и физическое", lvl:"C", q:1, id:"db-design"},
+      {n:15, t:"Методы проектирования БД: нормализация 0, 1, 2, 3 НФ и денормализация", lvl:"C", q:2, id:"db-norm"},
+      {n:16, t:"Архитектура базы данных SQL Server: физический и логический уровни", lvl:"C", q:1, id:"db-mssql"}
+    ],
+    lit: [
+      "Elmasri R., Navathe S. Fundamentals of Database Systems, 7th Ed., Pearson, 2016",
+      "Foster E.C., Godbole S. Database Systems: A Pragmatic Approach, 2nd Ed., 2016",
+      "Дейт К.Дж. Введение в системы баз данных, 8-е изд., Вильямс, 2006 / 2018",
+      "Коннолли Т., Бегг К. Базы данных: проектирование, реализация и сопровождение, 3-е изд., Вильямс, 2018",
+      "Уидом Д., Гарсиа-Молина Г. Системы баз данных. Полный курс, Вильямс, 2018",
+      "Бен-Ган И., Сарка Д., Талмейдж Р. Microsoft SQL Server 2012. Создание запросов, 2014",
+      "Короткевич Д. SQL Server: наладка и оптимизация для профессионалов, Питер, 2023",
+      "Шениг Г.-Ю. PostgreSQL 11. Мастерство разработки, ДМК Пресс, 2019",
+      "Хомоненко А.Д. и др. Базы данных, 6-е изд., КОРОНА-Век, 2011",
+      "Кузнецов С.Д. Базы данных. Модели и языки, Бином-Пресс, 2015",
+      "Новиков Б.А., Горшкова Е.А. Основы технологий баз данных, ДМК Пресс, 2019",
+      "Волк В.К. Базы данных (2020 / 2022); Осипов Д.Л. (2019); Шитов В.Н. (2023); Абдуллина В.З. (КазНТУ, 2015); Нестеров С.А. (2019)"
+    ]
+  }
+};
+
+function diffBarHTML(d, total){
+  const pA = Math.round(d.A / total * 100), pB = Math.round(d.B / total * 100), pC = 100 - pA - pB;
+  return `<div class="diffbar" role="img" aria-label="Сложность: A ${pA}%, B ${pB}%, C ${pC}%">
+      <span class="segA" style="width:${pA}%"></span>
+      <span class="segB" style="width:${pB}%"></span>
+      <span class="segC" style="width:${pC}%"></span>
+    </div>
+    <div class="diffleg">
+      <span><i class="dot A"></i><b>A (лёгкий):</b> ${d.A} (${pA}%)</span>
+      <span><i class="dot B"></i><b>B (средний):</b> ${d.B} (${pB}%)</span>
+      <span><i class="dot C"></i><b>C (сложный):</b> ${d.C} (${pC}%)</span>
+    </div>`;
+}
+
+function specView(){
+  leaveSession();
+  const {items} = topicsData();
+  const topicBtn = (id, label) => items[id]
+    ? `<button type="button" class="spec-chip" data-topic="${esc(id)}">${esc(label || items[id].title)} →</button>`
+    : "";
+  const sumCard = (sec, sp) => `<section class="card">
+    <div><p class="eyebrow">${NUM[sec]}</p><h2>${esc(sp.title)}</h2></div>
+    <dl class="facts">
+      <dt>Заданий</dt><dd>${sp.total} в варианте · ${sp.perQ} на задание</dd>
+      <dt>Время</dt><dd>${sp.min} минут</dd>
+      <dt>Формат</dt><dd>${esc(sp.format)}</dd>
+      <dt>Оценивание</dt><dd>${esc(sp.scoring)}</dd>
+      <dt>Максимум</dt><dd><b>${sp.maxPts} баллов</b></dd>
+    </dl>
+    ${diffBarHTML(sp.dist, sp.total)}
+    <div class="row">${miroLink(sec, "Доска в Miro")}</div>
+  </section>`;
+
+  const algRows = SPEC.alg.rows.map(r => {
+    const lvls = [
+      r.A ? `<span class="lvl A">A ×${r.A}</span>` : "",
+      r.B ? `<span class="lvl B">B ×${r.B}</span>` : "",
+      r.C ? `<span class="lvl C">C ×${r.C}</span>` : ""
+    ].filter(Boolean).join("");
+    const chips = r.ids.map(id => topicBtn(id)).join("");
+    return `<tr>
+      <td>${r.n}</td>
+      <td><div class="spec-title">${esc(r.t)}</div><div class="spec-sub">${esc(r.sub)}</div>${chips ? `<div class="spec-jump">${chips}</div>` : ""}</td>
+      <td><div class="lvls">${lvls}</div></td>
+      <td><b>${r.A + r.B + r.C}</b></td>
+    </tr>`;
+  }).join("");
+
+  const dbRows = SPEC.db.rows.map(r => {
+    const lvlName = r.lvl === "A" ? "A · лёгкий" : (r.lvl === "B" ? "B · средний" : "C · сложный");
+    const chip = topicBtn(r.id, "Открыть тему");
+    return `<tr>
+      <td>${r.n}</td>
+      <td><div class="spec-title">${esc(r.t)}</div>${chip ? `<div class="spec-jump">${chip}</div>` : ""}</td>
+      <td><span class="lvl ${r.lvl}">${lvlName}</span></td>
+      <td><b>${r.q}</b></td>
+      <td>${r.q * 2} б.</td>
+    </tr>`;
+  }).join("");
+
+  const isFile = location.protocol === "file:";
+  $("#app").innerHTML = `
+    <div class="row">
+      <button type="button" class="ghost" id="exit">← Меню</button>
+      <span class="spacer"></span>
+      <button type="button" id="goTopics">Каталог тем</button>
+    </div>
+    <header class="hero">
+      <p class="eyebrow">Официальная спецификация НЦТ · действует с 2024 года</p>
+      <h1>Структура КТ М094 «Информационные технологии»</h1>
+      <p class="muted">Распределение вопросов по темам и уровням сложности (A — лёгкий, B — средний, C — сложный) из официальных спецификаций по профильным предметам. Нажмите на любую тему в таблице, чтобы сразу перейти к её разбору и практике.</p>
+      <div class="row">
+        <a class="btn-link" href="docs/M094_specs_2024.zip" download="М094_Информационные-технологии.zip">Скачать оригинал спецификации (.zip) ↓</a>
+        ${isFile ? `<span class="hint">В офлайн-версии архив лежит рядом в <code>kt-m094-trainer/docs/</code></span>` : ""}
+      </div>
+    </header>
+    <div class="cards">${sumCard("alg", SPEC.alg)}${sumCard("db", SPEC.db)}</div>
+    <div class="notice">
+      <p><strong>Главный стратегический вывод.</strong> Профильные предметы дают суммарно <b>70 баллов</b>: 40 за Базы данных (20 вопросов × 2 балла) и 30 за Алгоритмы (30 вопросов × 1 балл). Один вопрос по БД «весит» вдвое больше вопроса по Алгоритмам, но требует точности при множественном выборе.</p>
+      <p><strong>Где спрятаны сложные задания (уровень C).</strong> В Алгоритмах 8 из 9 заданий уровня C приходятся на темы 7–10 (линейные структуры, хэш-таблицы, деревья/кучи, графы). В БД все 6 заданий уровня C — это темы 13–16 (подзапросы, этапы проектирования, нормализация 0–3НФ и архитектура SQL Server).</p>
+    </div>
+
+    <section class="card">
+      <div><p class="eyebrow">Предмет 1 · 30 заданий · 30 баллов</p><h2>Алгоритмы и структуры данных</h2></div>
+      <div class="tblwrap"><table class="tbl">
+        <thead><tr><th>№</th><th>Тема и содержание</th><th>Уровни A / B / C</th><th>Вопр.</th></tr></thead>
+        <tbody>${algRows}</tbody>
+      </table></div>
+      <div class="prose">
+        <h3>Дополнительно указано в описании заданий (раздел 4 спецификации)</h3>
+        <div class="spec-jump">${SPEC.alg.extra.map(x => topicBtn(x.id, x.label)).join("")}</div>
+      </div>
+      <p class="note"><b>Опечатка в официальной спецификации:</b> в документе НЦТ перепутаны аббревиатуры — написано «Поиск в глубину (BFS)» и «Поиск в ширину (DFS)». На экзамене опирайтесь на стандартные определения: <b>BFS</b> — поиск в ширину (очередь), <b>DFS</b> — поиск в глубину (стек/рекурсия).</p>
+      <details class="passage"><summary>Рекомендуемая литература (${SPEC.alg.lit.length} источников)</summary>
+        <ol class="litlist">${SPEC.alg.lit.map(x => `<li>${esc(x)}</li>`).join("")}</ol>
+      </details>
+    </section>
+
+    <section class="card">
+      <div><p class="eyebrow">Предмет 2 · 20 заданий · 40 баллов</p><h2>Базы данных</h2></div>
+      <div class="tblwrap"><table class="tbl">
+        <thead><tr><th>№</th><th>Тема по спецификации</th><th>Уровень</th><th>Вопр.</th><th>Макс.</th></tr></thead>
+        <tbody>${dbRows}</tbody>
+      </table></div>
+      <details class="passage"><summary>Рекомендуемая литература (${SPEC.db.lit.length} источников)</summary>
+        <ol class="litlist">${SPEC.db.lit.map(x => `<li>${esc(x)}</li>`).join("")}</ol>
+      </details>
+    </section>`;
+
+  $("#exit").onclick = () => nav("#/");
+  $("#goTopics").onclick = () => nav("#/topics");
   document.querySelectorAll("[data-topic]").forEach(b => b.onclick = () => nav("#/topic/" + b.dataset.topic));
   window.scrollTo(0,0);
 }
